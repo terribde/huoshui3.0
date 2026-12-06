@@ -3,6 +3,7 @@ import React from 'react';
 import { UserPointTransaction } from '../types';
 import { X, Coins, Check, Calendar, ArrowUpRight, Shield, RotateCw } from 'lucide-react';
 import { motion } from 'motion/react';
+import { BACKDROP_MOTION, useModalPanelMotion } from '../lib/motion';
 
 interface UserPointsModalProps {
   isOpen: boolean;
@@ -27,23 +28,20 @@ export const UserPointsModal: React.FC<UserPointsModalProps> = ({
   onCheckIn,
   onOpenReview,
 }) => {
+  const panelMotion = useModalPanelMotion();
+
   return (
     <ModalFrame id="points-center-modal" label="积分中心" onClose={onClose}>
       {/* Backdrop */}
       <motion.div 
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
+        {...BACKDROP_MOTION}
         onClick={onClose}
         className="absolute inset-0 bg-black/50 backdrop-blur-xs"
       />
 
       <motion.div 
         id="points-center-content"
-        initial={{ opacity: 0, y: 40, scale: 0.96 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 30, scale: 0.96 }}
-        transition={{ type: 'spring', damping: 28, stiffness: 350 }}
+        {...panelMotion}
         className="modal-panel relative z-10 bg-white w-full max-w-lg h-[88vh] h-[88dvh] sm:h-auto max-h-[88vh] max-h-[88dvh] sm:max-h-[85vh] rounded-t-3xl sm:rounded-3xl flex flex-col shadow-2xl overflow-hidden"
       >
         {/* Header */}

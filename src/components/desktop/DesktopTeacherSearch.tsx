@@ -18,6 +18,7 @@ import {
   GraduationCap
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import { CONTENT_FADE_IN } from '../../lib/motion';
 import { AnimatedDropdown } from '../AnimatedDropdown';
 
 interface DesktopTeacherSearchProps {
@@ -118,15 +119,13 @@ export const DesktopTeacherSearch: React.FC<DesktopTeacherSearchProps> = ({
                 </div>
                 <div className="space-y-1">
                   {filteredTeachers.slice(0, 6).map((t) => (
-                    <motion.div
+                    <div
                       key={t.id}
-                      whileTap={{ scale: 0.98 }}
-                      whileHover={{ x: 3 }}
                       onClick={() => {
                         setIsSearchFocused(false);
                         onSelectTeacher(t);
                       }}
-                      className="p-2.5 rounded-xl hover:bg-indigo-50/70 border border-transparent hover:border-indigo-100/60 flex items-center justify-between cursor-pointer transition-all"
+                      className="p-2.5 rounded-xl hover:bg-indigo-50/70 border border-transparent hover:border-indigo-100/60 flex items-center justify-between cursor-pointer transition-[background-color,border-color,transform] duration-150 active:scale-[0.98]"
                     >
                       <div className="flex items-center gap-3 truncate">
                         <div className="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-sm shrink-0">
@@ -149,7 +148,7 @@ export const DesktopTeacherSearch: React.FC<DesktopTeacherSearchProps> = ({
                         <Star className="w-3.5 h-3.5 fill-amber-400 stroke-amber-400" />
                         <span>{formatRating(t.overallScore, ' 分')}</span>
                       </div>
-                    </motion.div>
+                    </div>
                   ))}
                 </div>
               </motion.div>
@@ -176,7 +175,7 @@ export const DesktopTeacherSearch: React.FC<DesktopTeacherSearchProps> = ({
             <motion.button
               whileTap={{ scale: 0.94 }}
               onClick={() => setOnlyThisTerm(!onlyThisTerm)}
-              className={`px-3 py-1.5 rounded-xl font-medium transition-all cursor-pointer ${
+              className={`px-3 py-1.5 rounded-xl font-medium transition-colors cursor-pointer ${
                 onlyThisTerm
                   ? 'bg-emerald-600 text-white shadow-xs'
                   : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
@@ -223,12 +222,12 @@ export const DesktopTeacherSearch: React.FC<DesktopTeacherSearchProps> = ({
           <p className="text-xs">尝试更换关键词或在“全部学院”中搜索</p>
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-4">
+        <motion.div {...CONTENT_FADE_IN} className="grid grid-cols-2 gap-4">
           {filteredTeachers.map((teacher) => (
             <div
               key={teacher.id}
               onClick={() => onSelectTeacher(teacher)}
-              className="bg-white p-5 rounded-3xl border border-gray-100 hover:border-indigo-200 shadow-2xs hover:shadow-md transition-all cursor-pointer group space-y-3.5 flex flex-col justify-between"
+              className="bg-white p-5 rounded-3xl border border-gray-100 hover:border-indigo-200 shadow-2xs hover:shadow-md transition-[border-color,box-shadow,transform] duration-150 active:scale-[0.99] cursor-pointer group space-y-3.5 flex flex-col justify-between"
             >
               <div className="space-y-3">
                 <div className="flex items-start justify-between">
@@ -313,7 +312,7 @@ export const DesktopTeacherSearch: React.FC<DesktopTeacherSearchProps> = ({
               </div>
             </div>
           ))}
-        </div>
+        </motion.div>
       )}
       <Pagination page={result.page} total={result.total} loading={result.loading} onPageChange={result.setPage} />
     </div>

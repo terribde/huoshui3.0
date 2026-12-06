@@ -6,6 +6,8 @@ import { Pagination, PageFeedback } from './Pagination';
 import { Teacher, RecommendationWeights, College, TeacherWithSections, CourseSection } from '../types';
 import { Search, Sliders, Sparkles, CheckCircle2, ChevronRight, HelpCircle, Star, Award, RotateCcw, Building2, MapPin, Copy, Check, Clock, BookOpen, Calendar, Users, X } from 'lucide-react';
 import { RecommendResultSkeleton } from './Skeletons';
+import { motion } from 'motion/react';
+import { CONTENT_FADE_IN } from '../lib/motion';
 
 const CAMPUS_OPTIONS = [
   { id: 'all', name: '全部校区' },
@@ -564,12 +566,12 @@ export const CourseRecommend: React.FC<CourseRecommendProps> = ({
             <p className="text-xs text-gray-400">试试热门课程：高等数学、微积分、数据结构、大学物理</p>
           </div>
         ) : (
-          <div className="space-y-3">
+          <motion.div {...CONTENT_FADE_IN} className="space-y-3">
             {rankedTeachers.slice(page * 20, (page + 1) * 20).map(({ teacher, sections, matchPercent }, index) => (
               <div
                 key={teacher.id}
                 onClick={() => onSelectTeacher(teacher)}
-                className="p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-gray-150 hover:border-indigo-300 bg-white hover:bg-indigo-50/20 transition-all cursor-pointer group shadow-2xs hover:shadow-md space-y-3"
+                className="p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-gray-150 hover:border-indigo-300 bg-white hover:bg-indigo-50/20 transition-[border-color,background-color,box-shadow,transform] duration-150 active:scale-[0.99] cursor-pointer group shadow-2xs hover:shadow-md space-y-3"
               >
                 {/* Top teacher summary */}
                 <div className="flex items-start sm:items-center justify-between gap-3">
@@ -773,7 +775,7 @@ export const CourseRecommend: React.FC<CourseRecommendProps> = ({
                 )}
               </div>
             ))}
-          </div>
+          </motion.div>
         )}
         <Pagination page={page} total={rankedTeachers.length} loading={loading} onPageChange={setPage} />
       </div>

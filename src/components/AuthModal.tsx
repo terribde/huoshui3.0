@@ -1,6 +1,7 @@
 import { ModalFrame } from './ModalFrame';
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
+import { BACKDROP_MOTION, useModalPanelMotion } from '../lib/motion';
 import { 
   X, 
   Mail, 
@@ -56,6 +57,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       .map((name) => name.trim())
       .filter((name) => name && name !== '全部学院' && name !== '课表教师院系待核实')
   )];
+
+  const panelMotion = useModalPanelMotion();
 
   if (!isOpen) return null;
 
@@ -243,9 +246,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     <ModalFrame id="auth-modal" label="账号登录与注册" onClose={onClose}>
       {/* Backdrop */}
       <motion.div 
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
+        {...BACKDROP_MOTION}
         onClick={onClose}
         className="absolute inset-0 bg-black/60 backdrop-blur-xs"
       />
@@ -253,10 +254,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       {/* Modal Container */}
       <motion.div 
         id="auth-modal-content"
-        initial={{ opacity: 0, y: 40, scale: 0.96 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 30, scale: 0.96 }}
-        transition={{ type: 'spring', damping: 28, stiffness: 350 }}
+        {...panelMotion}
         className="modal-panel relative z-10 bg-white w-full max-w-md h-[90vh] h-[90dvh] sm:h-auto max-h-[90vh] sm:max-h-[85vh] rounded-t-3xl sm:rounded-3xl flex flex-col shadow-2xl overflow-hidden"
       >
         {/* Header with Switch Tabs */}

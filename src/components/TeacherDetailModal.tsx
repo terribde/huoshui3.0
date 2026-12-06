@@ -10,7 +10,8 @@ import { ReviewListSkeleton } from './Skeletons';
 import React, { useState, useEffect, useRef } from 'react';
 import { Teacher, Review } from '../types';
 import { X, Star, Heart, Award, Sparkles, AlertCircle, History, MessageSquarePlus, ThumbsUp, CheckCircle2 } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion } from 'motion/react';
+import { BACKDROP_MOTION, CONTENT_FADE_IN, useModalPanelMotion } from '../lib/motion';
 
 interface TeacherDetailModalProps {
   teacher: Teacher | null;
@@ -61,6 +62,8 @@ export const TeacherDetailModal: React.FC<TeacherDetailModalProps> = ({
   }, Boolean(teacher) && activeTab === 'reviews', likedReviewIds);
   useEffect(() => { page.reload(); }, [refreshToken]);
 
+  const panelMotion = useModalPanelMotion();
+
   if (!teacher) return null;
 
   // Only approved reviews are visible on the public teacher page
@@ -70,9 +73,7 @@ export const TeacherDetailModal: React.FC<TeacherDetailModalProps> = ({
     <ModalFrame id="teacher-detail-modal" label="教师详情" onClose={onClose}>
       {/* Backdrop */}
       <motion.div 
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
+        {...BACKDROP_MOTION}
         onClick={onClose}
         className="absolute inset-0 bg-black/50 backdrop-blur-xs"
       />
@@ -80,10 +81,7 @@ export const TeacherDetailModal: React.FC<TeacherDetailModalProps> = ({
       {/* Modal Dialog Card */}
       <motion.div 
         id="teacher-detail-content" 
-        initial={{ opacity: 0, y: 40, scale: 0.96 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 30, scale: 0.96 }}
-        transition={{ type: 'spring', damping: 28, stiffness: 350 }}
+        {...panelMotion}
         className="modal-panel relative z-10 bg-white w-full max-w-lg h-[88vh] h-[88dvh] sm:h-auto max-h-[88vh] max-h-[88dvh] sm:max-h-[85vh] rounded-t-3xl sm:rounded-3xl flex flex-col shadow-2xl overflow-hidden"
       >
         {/* Modal Header */}
@@ -240,7 +238,8 @@ export const TeacherDetailModal: React.FC<TeacherDetailModalProps> = ({
                   <p className="text-xs mt-1">成为第一个评价的人，审核通过可得 +20 积分！</p>
                 </div>
               ) : (
-                teacherReviews.map((rev) => {
+                <motion.div {...CONTENT_FADE_IN} className="space-y-3">
+                {teacherReviews.map((rev) => {
                   const reviewDate = rev.createdAt ? rev.createdAt.slice(0, 10) : '';
                   const ratedDims = RATING_DIMENSIONS.filter(d => isRating(rev.dimensions?.[d.key]));
                   const overallScore = ratedDims.length > 0
@@ -317,7 +316,8 @@ export const TeacherDetailModal: React.FC<TeacherDetailModalProps> = ({
                       </div>
                     </div>
                   );
-                })
+                })}
+                </motion.div>
               )}
               <Pagination page={page.page} total={page.total} loading={page.loading} onPageChange={page.setPage} />
             </div>

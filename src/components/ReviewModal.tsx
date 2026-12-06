@@ -4,6 +4,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Teacher, Review, Course } from '../types';
 import { X, CheckCircle, ShieldCheck, AlertTriangle, EyeOff, User } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import { BACKDROP_MOTION, useModalPanelMotion } from '../lib/motion';
 import { AnimatedDropdown } from './AnimatedDropdown';
 import { checkSensitiveContent } from '../utils/sensitiveFilter';
 import { supabaseService } from '../services/supabaseService';
@@ -221,24 +222,20 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({
   };
 
   const dimensionDefinitions = RATING_DIMENSIONS;
+  const panelMotion = useModalPanelMotion();
 
   return (
     <ModalFrame id="review-modal" label="撰写评价" onClose={onClose}>
       {/* Backdrop */}
       <motion.div 
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
+        {...BACKDROP_MOTION}
         onClick={onClose}
         className="absolute inset-0 bg-black/50 backdrop-blur-xs"
       />
 
       <motion.div 
         id="review-modal-content"
-        initial={{ opacity: 0, y: 40, scale: 0.96 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 30, scale: 0.96 }}
-        transition={{ type: 'spring', damping: 28, stiffness: 350 }}
+        {...panelMotion}
         className="modal-panel relative z-10 bg-white w-full max-w-xl h-[88vh] h-[88dvh] sm:h-auto max-h-[88vh] max-h-[88dvh] sm:max-h-[85vh] rounded-t-3xl sm:rounded-3xl flex flex-col shadow-2xl overflow-hidden"
       >
         {/* Header */}

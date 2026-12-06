@@ -37,9 +37,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               id={`bottom-tab-${tab.id}`}
               aria-current={isActive ? 'page' : undefined}
               onClick={() => onTabChange(tab.id)}
-              whileTap={{ scale: 0.86 }}
-              whileHover={{ scale: 1.05 }}
-              transition={{ type: 'spring', stiffness: 400, damping: 20 }}
+              whileTap={{ scale: 0.88 }}
+              transition={{ type: 'spring', stiffness: 450, damping: 24 }}
               className={`flex flex-col items-center justify-center gap-1 transition-colors relative min-h-11 w-full py-1 rounded-xl ${
                 isActive ? 'text-gray-950 font-bold' : 'text-gray-400 hover:text-gray-600'
               }`}
@@ -56,7 +55,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                 <motion.div
                   layoutId="activeTabPill"
                   className="absolute -bottom-0.5 w-4 h-0.5 bg-indigo-600 rounded-full"
-                  transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
                 />
               )}
             </motion.button>

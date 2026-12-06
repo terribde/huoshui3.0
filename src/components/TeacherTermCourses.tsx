@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { ChevronDown, Clock, MapPin, RefreshCw } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
 import { supabaseService } from '../services/supabaseService';
 import { isSupabaseConfigured } from '../lib/supabase';
 import type { CourseSection, CourseSectionMeeting, Teacher } from '../types';
@@ -110,50 +109,42 @@ export const TeacherTermCourses: React.FC<{ teacher: Teacher }> = ({ teacher }) 
                       {section.campus && <span>{section.campus}</span>}
                     </div>
                   </div>
-                  <ChevronDown className={`w-4 h-4 text-gray-400 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
+                  <ChevronDown className={`w-4 h-4 text-gray-400 shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
                 </button>
 
-                <AnimatePresence initial={false}>
-                  {open && (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: 'auto', opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.18 }}
-                      className="overflow-hidden"
-                    >
-                      <div className="px-3 pb-3 pt-1 space-y-2 border-t border-gray-100">
-                        <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-2xs text-gray-600">
-                          {section.courseCode && (<><dt className="text-gray-400">课程号</dt><dd className="font-mono">{section.courseCode}</dd></>)}
-                          {section.nature && (<><dt className="text-gray-400">课程性质</dt><dd>{section.nature}</dd></>)}
-                          {section.capacity != null && (<><dt className="text-gray-400">容量</dt><dd>{section.capacity} 人</dd></>)}
-                          {section.preferred && (<><dt className="text-gray-400">优选班</dt><dd className="break-words">{section.preferred}</dd></>)}
-                        </dl>
+                <div className="accordion-grid" data-open={open}>
+                  <div className="accordion-inner">
+                    <div className="px-3 pb-3 pt-1 space-y-2 border-t border-gray-100">
+                      <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-2xs text-gray-600">
+                        {section.courseCode && (<><dt className="text-gray-400">课程号</dt><dd className="font-mono">{section.courseCode}</dd></>)}
+                        {section.nature && (<><dt className="text-gray-400">课程性质</dt><dd>{section.nature}</dd></>)}
+                        {section.capacity != null && (<><dt className="text-gray-400">容量</dt><dd>{section.capacity} 人</dd></>)}
+                        {section.preferred && (<><dt className="text-gray-400">优选班</dt><dd className="break-words">{section.preferred}</dd></>)}
+                      </dl>
 
-                        {section.meetings.length > 0 ? (
-                          <ul className="space-y-1">
-                            {section.meetings.map((m, i) => (
-                              <li key={m.id ?? i} className="text-2xs text-gray-700 bg-white rounded-lg border border-gray-100 px-2.5 py-1.5 space-y-0.5">
-                                <div className="flex items-center gap-1.5">
-                                  <Clock className="w-3 h-3 text-indigo-500 shrink-0" />
-                                  <span className="font-medium">{meetingTime(m)}</span>
-                                  {formatWeeks(m.weeks) && <span className="text-gray-400">· {formatWeeks(m.weeks)}</span>}
-                                </div>
-                                <div className="flex items-center gap-1.5 text-gray-500">
-                                  <MapPin className="w-3 h-3 text-indigo-500 shrink-0" />
-                                  <span>{meetingPlace(m, section)}</span>
-                                </div>
-                              </li>
-                            ))}
-                          </ul>
-                        ) : (
-                          <p className="text-2xs text-gray-400">上课时间待定</p>
-                        )}
-                        <p className="text-3xs text-gray-400">具体上课时间以教务系统为准</p>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                      {section.meetings.length > 0 ? (
+                        <ul className="space-y-1">
+                          {section.meetings.map((m, i) => (
+                            <li key={m.id ?? i} className="text-2xs text-gray-700 bg-white rounded-lg border border-gray-100 px-2.5 py-1.5 space-y-0.5">
+                              <div className="flex items-center gap-1.5">
+                                <Clock className="w-3 h-3 text-indigo-500 shrink-0" />
+                                <span className="font-medium">{meetingTime(m)}</span>
+                                {formatWeeks(m.weeks) && <span className="text-gray-400">· {formatWeeks(m.weeks)}</span>}
+                              </div>
+                              <div className="flex items-center gap-1.5 text-gray-500">
+                                <MapPin className="w-3 h-3 text-indigo-500 shrink-0" />
+                                <span>{meetingPlace(m, section)}</span>
+                              </div>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="text-2xs text-gray-400">上课时间待定</p>
+                      )}
+                      <p className="text-3xs text-gray-400">具体上课时间以教务系统为准</p>
+                    </div>
+                  </div>
+                </div>
               </li>
             );
           })}

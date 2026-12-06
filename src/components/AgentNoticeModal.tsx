@@ -1,5 +1,6 @@
 import React from 'react';
 import { motion } from 'motion/react';
+import { BACKDROP_MOTION, useModalPanelMotion } from '../lib/motion';
 import { ArrowUpRight, Megaphone, X } from 'lucide-react';
 import { ModalFrame } from './ModalFrame';
 import { SiteFuturePoll } from './SiteFuturePoll';
@@ -18,12 +19,12 @@ export function SiteNoticeBanner({ onOpen }: { onOpen: () => void }) {
 }
 
 export function AgentNoticeModal({ onClose }: { onClose: () => void }) {
+  const panelMotion = useModalPanelMotion();
   return (
     <ModalFrame id="agent-notice-modal" label={noticeTitle} onClose={onClose}>
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+      <motion.div {...BACKDROP_MOTION}
         onClick={onClose} aria-hidden="true" className="absolute inset-0 bg-slate-900/55 backdrop-blur-xs" />
-      <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 16 }}
-        transition={{ duration: 0.2 }}
+      <motion.div {...panelMotion}
         className="modal-panel relative z-10 w-full max-w-xl rounded-t-3xl bg-white shadow-2xl border border-indigo-100 flex flex-col">
         <header className="flex shrink-0 items-center justify-between gap-3 px-5 py-4 sm:px-7 sm:py-5 bg-gradient-to-br from-indigo-50 via-white to-violet-50 border-b border-indigo-100">
           <h2 className="text-lg sm:text-xl font-bold text-slate-900 leading-snug">{noticeTitle}</h2>

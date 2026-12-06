@@ -84,7 +84,7 @@ export const AnimatedDropdown: React.FC<AnimatedDropdownProps> = ({
           setSearchFilter('');
           onSearchChange?.('');
         }}
-        className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-medium text-gray-800 bg-gray-50 hover:bg-gray-100/90 active:bg-gray-100 transition-all cursor-pointer border border-gray-200/80 focus:outline-hidden focus:border-indigo-500 ${buttonClassName}`}
+        className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-medium text-gray-800 bg-gray-50 hover:bg-gray-100/90 active:bg-gray-100 transition-[background-color,border-color] cursor-pointer border border-gray-200/80 focus:outline-hidden focus:border-indigo-500 ${buttonClassName}`}
       >
         <div className="flex items-center gap-2 truncate">
           {selectedOption?.icon && <span className="shrink-0">{selectedOption.icon}</span>}
@@ -138,16 +138,14 @@ export const AnimatedDropdown: React.FC<AnimatedDropdownProps> = ({
                 displayedOptions.map((option) => {
                   const isSelected = option.value === value;
                   return (
-                    <motion.button
+                    <button
                       key={option.value}
                       type="button"
-                      whileHover={{ x: 2 }}
-                      whileTap={{ scale: 0.98 }}
                       onClick={() => {
                         onChange(option.value);
                         setIsOpen(false);
                       }}
-                      className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-all text-left cursor-pointer ${
+                      className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-[background-color,transform] duration-150 active:scale-[0.98] text-left cursor-pointer ${
                         isSelected
                           ? 'bg-indigo-50 text-indigo-700 font-semibold'
                           : 'text-gray-700 hover:bg-gray-50'
@@ -165,7 +163,7 @@ export const AnimatedDropdown: React.FC<AnimatedDropdownProps> = ({
                         )}
                         {isSelected && <Check className="w-3.5 h-3.5 text-indigo-600 shrink-0" />}
                       </div>
-                    </motion.button>
+                    </button>
                   );
                 })
               )}

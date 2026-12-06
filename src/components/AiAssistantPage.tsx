@@ -30,8 +30,10 @@ interface Props {
   onPromptChange: (prompt: { text: string } | null) => void;
   onLogin: () => void;
   onBalance: (balance: number) => void;
+  animState?: 'entering' | 'exiting' | null;
+  onAnimEnd?: () => void;
 }
-export function AiAssistantPage({ isActive, isMobile = false, onBack, authReady, loginRevision, userId, userPoints, prompt, onPromptChange, onLogin, onBalance }: Props) {
+export function AiAssistantPage({ isActive, isMobile = false, onBack, authReady, loginRevision, userId, userPoints, prompt, onPromptChange, onLogin, onBalance, animState = null, onAnimEnd }: Props) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState(prompt?.text ?? '');
   const [config, setConfig] = useState<AiConfig | null>(null);
@@ -199,13 +201,21 @@ export function AiAssistantPage({ isActive, isMobile = false, onBack, authReady,
     followOutput.current = true;
   }
 
+  const isVisible = isActive || animState === 'exiting';
   const layout = isMobile
     ? 'fixed inset-0 z-40 h-dvh bg-white pt-[env(safe-area-inset-top)] px-[max(env(safe-area-inset-left),env(safe-area-inset-right))]'
     : 'h-dvh px-4 py-4';
+  const transitionClasses =
+    animState === 'entering'
+      ? `${isMobile ? '' : 'fixed inset-0 z-50 bg-white sm:bg-slate-100/90 '}ai-page-entering`
+      : animState === 'exiting'
+      ? `${isMobile ? '' : 'fixed inset-0 z-50 bg-white sm:bg-slate-100/90 '}ai-page-exiting`
+      : '';
 
   return (
     <main id="ai-assistant-page" aria-labelledby="ai-page-title" style={isMobile ? viewport : undefined}
-      className={isActive ? `flex w-full min-w-0 flex-col overflow-hidden overscroll-none ${layout}` : 'hidden'}>
+      onAnimationEnd={animState ? onAnimEnd : undefined}
+      className={isVisible ? `flex w-full min-w-0 flex-col overflow-hidden overscroll-none ${layout} ${transitionClasses}` : 'hidden'}>
       <div className={`mx-auto flex w-full max-w-4xl min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-white ${isMobile ? '' : 'rounded-3xl border border-slate-200 shadow-sm'}`}>
         <header className="shrink-0 px-3 py-3 sm:px-6 sm:py-4 border-b border-slate-200/70 flex items-center gap-2 sm:gap-3">
           <button type="button" onClick={onBack} className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-xl px-2 text-sm font-medium text-slate-600 hover:bg-slate-100">
@@ -314,9 +324,9 @@ export function AiAssistantPage({ isActive, isMobile = false, onBack, authReady,
                   )}
                   {m.note && (
                     <motion.div
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: 'auto' }}
-                      transition={{ duration: 0.2 }}
+                      initial={{ opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                       className="mt-2 pt-2 border-t border-gray-200/80 text-xs text-gray-500"
                     >
                       {m.note}
@@ -399,7 +409,7 @@ export function AiAssistantPage({ isActive, isMobile = false, onBack, authReady,
                     }
                   }}
                   placeholder="输入教师姓名、课程名或选课问题"
-                  className={`flex-1 min-w-0 resize-none rounded-xl border border-gray-200 bg-gray-50 p-3 ${isMobile ? 'text-base' : 'text-sm'} focus:outline-hidden focus:border-indigo-500 focus:bg-white transition-all shadow-2xs`}
+                  className={`flex-1 min-w-0 resize-none rounded-xl border border-gray-200 bg-gray-50 p-3 ${isMobile ? 'text-base' : 'text-sm'} focus:outline-hidden focus:border-indigo-500 focus:bg-white transition-[border-color,background-color] shadow-2xs`}
                 />
                 <AnimatePresence mode="wait">
                   {busy ? (

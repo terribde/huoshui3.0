@@ -18,6 +18,7 @@ import {
   GraduationCap
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import { CONTENT_FADE_IN } from '../../lib/motion';
 import { AnimatedDropdown } from '../AnimatedDropdown';
 
 interface MobileTeacherSearchProps {
@@ -121,7 +122,7 @@ export const MobileTeacherSearch: React.FC<MobileTeacherSearchProps> = ({
                 setIsSearchFocused(true);
               }}
               placeholder="搜索老师姓名、课程、标签（如：高数、不点名）..."
-              className="w-full pl-9 pr-8 py-2 bg-gray-50 rounded-xl text-xs text-gray-900 placeholder:text-gray-400 focus:outline-hidden focus:bg-white focus:ring-1 focus:ring-indigo-500 transition-all"
+              className="w-full pl-9 pr-8 py-2 bg-gray-50 rounded-xl text-xs text-gray-900 placeholder:text-gray-400 focus:outline-hidden focus:bg-white focus:ring-1 focus:ring-indigo-500 transition-[background-color,box-shadow]"
             />
             {searchTerm && (
               <button
@@ -149,15 +150,13 @@ export const MobileTeacherSearch: React.FC<MobileTeacherSearchProps> = ({
                 </div>
                 <div className="space-y-1 mt-1">
                   {filteredTeachers.slice(0, 5).map((t) => (
-                    <motion.div
+                    <div
                       key={t.id}
-                      whileTap={{ scale: 0.98 }}
-                      whileHover={{ x: 2 }}
                       onClick={() => {
                         setIsSearchFocused(false);
                         onSelectTeacher(t);
                       }}
-                      className="p-2 rounded-xl hover:bg-indigo-50/70 border border-transparent hover:border-indigo-100/60 flex items-center justify-between cursor-pointer transition-all"
+                      className="p-2 rounded-xl hover:bg-indigo-50/70 border border-transparent hover:border-indigo-100/60 flex items-center justify-between cursor-pointer transition-[background-color,border-color,transform] duration-150 active:scale-[0.98]"
                     >
                       <div className="flex items-center gap-2 truncate">
                         <div className="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-xs shrink-0">
@@ -177,7 +176,7 @@ export const MobileTeacherSearch: React.FC<MobileTeacherSearchProps> = ({
                         <Star className="w-3 h-3 fill-amber-400 stroke-amber-400" />
                         <span>{formatRating(t.overallScore)}</span>
                       </div>
-                    </motion.div>
+                    </div>
                   ))}
                 </div>
               </motion.div>
@@ -271,12 +270,12 @@ export const MobileTeacherSearch: React.FC<MobileTeacherSearchProps> = ({
             <p className="text-2xs">尝试缩短关键词或在“全部”中搜索</p>
           </div>
         ) : (
-          filteredTeachers.map((teacher) => (
-            <motion.div
+          <motion.div {...CONTENT_FADE_IN} className="space-y-2.5">
+          {filteredTeachers.map((teacher) => (
+            <div
               key={teacher.id}
               onClick={() => onSelectTeacher(teacher)}
-              whileTap={{ scale: 0.98 }}
-              className="bg-white p-3.5 rounded-2xl border border-gray-100 shadow-2xs hover:shadow-xs transition-all cursor-pointer space-y-2.5"
+              className="bg-white p-3.5 rounded-2xl border border-gray-100 shadow-2xs hover:shadow-xs transition-[transform,box-shadow] duration-150 active:scale-[0.98] cursor-pointer space-y-2.5"
             >
               {/* Header row: Avatar, Name, Title, Term, Rating */}
               <div className="flex items-start justify-between">
@@ -358,8 +357,9 @@ export const MobileTeacherSearch: React.FC<MobileTeacherSearchProps> = ({
                   详情 <ChevronRight className="w-3 h-3" />
                 </span>
               </div>
-            </motion.div>
-          ))
+            </div>
+          ))}
+          </motion.div>
         )}
       </div>
       <Pagination page={result.page} total={result.total} loading={result.loading} onPageChange={result.setPage} />

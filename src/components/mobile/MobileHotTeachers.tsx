@@ -43,11 +43,10 @@ export const MobileHotTeachers: React.FC<MobileHotTeachersProps> = ({ teachers, 
           <p className="py-16 text-center text-xs text-gray-400">暂无教师数据</p>
         ) : (
           list.map((teacher, index) => (
-            <motion.div
+            <div
               key={teacher.id}
               onClick={() => onSelectTeacher(teacher)}
-              whileTap={{ scale: 0.98 }}
-              className="p-3 bg-white rounded-2xl border border-gray-100 shadow-2xs cursor-pointer flex items-center justify-between gap-2 group"
+              className="p-3 bg-white rounded-2xl border border-gray-100 shadow-2xs cursor-pointer flex items-center justify-between gap-2 group transition-transform duration-150 active:scale-[0.98]"
             >
               <div className="flex items-center gap-2.5 min-w-0">
                 <span
@@ -82,7 +81,7 @@ export const MobileHotTeachers: React.FC<MobileHotTeachersProps> = ({ teachers, 
                 <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
                 <span>{formatRating(teacher.overallScore)}</span>
               </div>
-            </motion.div>
+            </div>
           ))
         )}
       </div>

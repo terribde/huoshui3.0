@@ -90,7 +90,7 @@ export const DesktopQuarkHome: React.FC<DesktopQuarkHomeProps> = ({
       {/* 3. Center Search Card (Desktop Quark Input) */}
       {onOpenNotice && <div className="w-full max-w-3xl mb-4"><SiteNoticeBanner onOpen={onOpenNotice} /></div>}
 
-      <div className="w-full max-w-3xl bg-white rounded-3xl border border-gray-200/80 shadow-[0_8px_30px_rgb(0,0,0,0.06)] p-5 mb-8 transition-all hover:shadow-[0_10px_35px_rgb(0,0,0,0.09)]">
+      <div className="w-full max-w-3xl bg-white rounded-3xl border border-gray-200/80 shadow-[0_8px_30px_rgb(0,0,0,0.06)] p-5 mb-8 transition-shadow hover:shadow-[0_10px_35px_rgb(0,0,0,0.09)]">
         <form onSubmit={handleInputSubmit} className="flex items-center gap-2">
           <input
             id="desktop-search-input"
@@ -137,7 +137,7 @@ export const DesktopQuarkHome: React.FC<DesktopQuarkHomeProps> = ({
         {/* 1. 找老师 */}
         <button
           onClick={() => onOpenSearch()}
-          className="flex items-center gap-3 p-3.5 bg-white rounded-2xl border border-gray-100 hover:border-indigo-200 hover:shadow-xs active:scale-98 transition-all group text-left"
+          className="flex items-center gap-3 p-3.5 bg-white rounded-2xl border border-gray-100 hover:border-indigo-200 hover:shadow-xs active:scale-98 transition-[transform,border-color,box-shadow] duration-150 group text-left"
         >
           <div className="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-700 flex items-center justify-center shrink-0 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
             <Search className="w-5 h-5 stroke-[1.8]" />
@@ -151,7 +151,7 @@ export const DesktopQuarkHome: React.FC<DesktopQuarkHomeProps> = ({
         {/* 2. 智能选课 */}
         <button
           onClick={() => onOpenRecommend()}
-          className="flex items-center gap-3 p-3.5 bg-white rounded-2xl border border-gray-100 hover:border-amber-200 hover:shadow-xs active:scale-98 transition-all group text-left"
+          className="flex items-center gap-3 p-3.5 bg-white rounded-2xl border border-gray-100 hover:border-amber-200 hover:shadow-xs active:scale-98 transition-[transform,border-color,box-shadow] duration-150 group text-left"
         >
           <div className="w-11 h-11 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center shrink-0 group-hover:bg-amber-600 group-hover:text-white transition-colors">
             <Sliders className="w-5 h-5 stroke-[1.8]" />
@@ -165,7 +165,7 @@ export const DesktopQuarkHome: React.FC<DesktopQuarkHomeProps> = ({
         {/* 3. 写评价 */}
         <button
           onClick={() => onOpenReview()}
-          className="flex items-center gap-3 p-3.5 bg-white rounded-2xl border border-gray-100 hover:border-emerald-200 hover:shadow-xs active:scale-98 transition-all group text-left"
+          className="flex items-center gap-3 p-3.5 bg-white rounded-2xl border border-gray-100 hover:border-emerald-200 hover:shadow-xs active:scale-98 transition-[transform,border-color,box-shadow] duration-150 group text-left"
         >
           <div className="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
             <PenLine className="w-5 h-5 stroke-[1.8]" />
@@ -181,7 +181,7 @@ export const DesktopQuarkHome: React.FC<DesktopQuarkHomeProps> = ({
       <div className="w-full grid grid-cols-4 gap-4 mb-8">
         <button
           onClick={() => onOpenExperienceModal('history')}
-          className="flex items-center gap-3.5 p-3.5 bg-white rounded-2xl border border-gray-100 hover:border-blue-200 shadow-2xs hover:shadow-xs active:scale-98 transition-all group text-left"
+          className="flex items-center gap-3.5 p-3.5 bg-white rounded-2xl border border-gray-100 hover:border-blue-200 shadow-2xs hover:shadow-xs active:scale-98 transition-[transform,border-color,box-shadow] duration-150 group text-left"
         >
           <div className="w-12 h-12 rounded-2xl bg-gradient-to-b from-blue-500 to-indigo-600 text-white shadow-md shadow-blue-500/20 flex items-center justify-center shrink-0">
             <History className="w-6 h-6 stroke-[2]" />
@@ -194,7 +194,7 @@ export const DesktopQuarkHome: React.FC<DesktopQuarkHomeProps> = ({
 
         <button
           onClick={onOpenPoints}
-          className="flex items-center gap-3.5 p-3.5 bg-white rounded-2xl border border-gray-100 hover:border-rose-200 shadow-2xs hover:shadow-xs active:scale-98 transition-all group text-left"
+          className="flex items-center gap-3.5 p-3.5 bg-white rounded-2xl border border-gray-100 hover:border-rose-200 shadow-2xs hover:shadow-xs active:scale-98 transition-[transform,border-color,box-shadow] duration-150 group text-left"
         >
           <div className="w-12 h-12 rounded-2xl bg-gradient-to-b from-rose-500 to-red-600 text-white shadow-md shadow-rose-500/20 flex items-center justify-center shrink-0">
             <Coins className="w-6 h-6 stroke-[2]" />
@@ -207,7 +207,7 @@ export const DesktopQuarkHome: React.FC<DesktopQuarkHomeProps> = ({
 
         <button
           onClick={() => onOpenExperienceModal('guides')}
-          className="flex items-center gap-3.5 p-3.5 bg-white rounded-2xl border border-gray-100 hover:border-amber-200 shadow-2xs hover:shadow-xs active:scale-98 transition-all group text-left"
+          className="flex items-center gap-3.5 p-3.5 bg-white rounded-2xl border border-gray-100 hover:border-amber-200 shadow-2xs hover:shadow-xs active:scale-98 transition-[transform,border-color,box-shadow] duration-150 group text-left"
         >
           <div className="w-12 h-12 rounded-2xl bg-gradient-to-b from-amber-500 to-orange-500 text-white shadow-md shadow-amber-500/20 flex items-center justify-center shrink-0">
             <GraduationCap className="w-6 h-6 stroke-[2]" />
@@ -220,7 +220,7 @@ export const DesktopQuarkHome: React.FC<DesktopQuarkHomeProps> = ({
 
         <button
           onClick={() => onOpenExperienceModal('notices')}
-          className="flex items-center gap-3.5 p-3.5 bg-white rounded-2xl border border-gray-100 hover:border-emerald-200 shadow-2xs hover:shadow-xs active:scale-98 transition-all group text-left"
+          className="flex items-center gap-3.5 p-3.5 bg-white rounded-2xl border border-gray-100 hover:border-emerald-200 shadow-2xs hover:shadow-xs active:scale-98 transition-[transform,border-color,box-shadow] duration-150 group text-left"
         >
           <div className="w-12 h-12 rounded-2xl bg-gradient-to-b from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-500/20 flex items-center justify-center shrink-0">
             <FileText className="w-6 h-6 stroke-[2]" />
@@ -256,7 +256,7 @@ export const DesktopQuarkHome: React.FC<DesktopQuarkHomeProps> = ({
               <div
                 key={teacher.id}
                 onClick={() => onSelectTeacher(teacher)}
-                className="p-4 bg-white rounded-2xl border border-gray-100 hover:border-indigo-200 shadow-2xs hover:shadow-xs transition-all cursor-pointer flex items-center justify-between group"
+                className="p-4 bg-white rounded-2xl border border-gray-100 hover:border-indigo-200 shadow-2xs hover:shadow-xs transition-[border-color,box-shadow,transform] duration-150 active:scale-[0.99] cursor-pointer flex items-center justify-between group"
               >
                 <div className="flex items-center gap-3.5">
                   <div className="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-700 font-bold flex items-center justify-center text-sm group-hover:bg-indigo-600 group-hover:text-white transition-colors shrink-0">

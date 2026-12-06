@@ -80,11 +80,10 @@ export const MobileServicesView: React.FC<MobileServicesViewProps> = ({
           {/* 1. 找老师 */}
           <motion.button
             onClick={() => onOpenSearch()}
-            whileHover={{ scale: 1.06, y: -2 }}
-            whileTap={{ scale: 0.88 }}
-            className="flex flex-col items-center gap-1 p-1 rounded-2xl transition-all group cursor-pointer"
+            whileTap={{ scale: 0.9 }}
+            className="flex flex-col items-center gap-1 p-1 rounded-2xl group cursor-pointer"
           >
-            <div className="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-700 flex items-center justify-center group-hover:bg-indigo-600 group-hover:text-white group-hover:shadow-md group-hover:shadow-indigo-200 transition-all">
+            <div className="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-700 flex items-center justify-center transition-colors">
               <Search className="w-5 h-5 stroke-[1.8]" />
             </div>
             <span className="text-2xs font-medium text-gray-700">找老师</span>
@@ -93,11 +92,10 @@ export const MobileServicesView: React.FC<MobileServicesViewProps> = ({
           {/* 2. 智能选课 */}
           <motion.button
             onClick={() => onOpenRecommend()}
-            whileHover={{ scale: 1.06, y: -2 }}
-            whileTap={{ scale: 0.88 }}
-            className="flex flex-col items-center gap-1 p-1 rounded-2xl transition-all group cursor-pointer"
+            whileTap={{ scale: 0.9 }}
+            className="flex flex-col items-center gap-1 p-1 rounded-2xl group cursor-pointer"
           >
-            <div className="w-11 h-11 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center group-hover:bg-amber-600 group-hover:text-white group-hover:shadow-md group-hover:shadow-amber-200 transition-all">
+            <div className="w-11 h-11 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center transition-colors">
               <Sliders className="w-5 h-5 stroke-[1.8]" />
             </div>
             <span className="text-2xs font-medium text-gray-700">智能选课</span>
@@ -106,11 +104,10 @@ export const MobileServicesView: React.FC<MobileServicesViewProps> = ({
           {/* 3. AI 问答 */}
           <motion.button
             onClick={() => onOpenAiChat()}
-            whileHover={{ scale: 1.06, y: -2 }}
-            whileTap={{ scale: 0.88 }}
-            className="flex flex-col items-center gap-1 p-1 rounded-2xl transition-all group cursor-pointer"
+            whileTap={{ scale: 0.9 }}
+            className="flex flex-col items-center gap-1 p-1 rounded-2xl group cursor-pointer"
           >
-            <div className="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-700 flex items-center justify-center group-hover:bg-indigo-600 group-hover:text-white group-hover:shadow-md group-hover:shadow-indigo-200 transition-all">
+            <div className="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-700 flex items-center justify-center transition-colors">
               <Bot className="w-5 h-5 stroke-[1.8]" />
             </div>
             <span className="text-2xs font-medium text-gray-700">AI 问答</span>
@@ -119,11 +116,10 @@ export const MobileServicesView: React.FC<MobileServicesViewProps> = ({
           {/* 4. 写评价 */}
           <motion.button
             onClick={() => onOpenReview()}
-            whileHover={{ scale: 1.06, y: -2 }}
-            whileTap={{ scale: 0.88 }}
-            className="flex flex-col items-center gap-1 p-1 rounded-2xl transition-all group cursor-pointer"
+            whileTap={{ scale: 0.9 }}
+            className="flex flex-col items-center gap-1 p-1 rounded-2xl group cursor-pointer"
           >
-            <div className="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white group-hover:shadow-md group-hover:shadow-emerald-200 transition-all">
+            <div className="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center transition-colors">
               <PenLine className="w-5 h-5 stroke-[1.8]" />
             </div>
             <span className="text-2xs font-medium text-gray-700">写评价</span>
@@ -140,53 +136,49 @@ export const MobileServicesView: React.FC<MobileServicesViewProps> = ({
           {/* 1. 历史库 */}
           <motion.button
             onClick={() => onOpenExperienceModal('history')}
-            whileHover={{ scale: 1.06, y: -3 }}
             whileTap={{ scale: 0.9 }}
-            className="flex flex-col items-center gap-1.5 transition-all group cursor-pointer"
+            className="flex flex-col items-center gap-1.5 group cursor-pointer"
           >
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-b from-blue-500 to-indigo-600 text-white shadow-md shadow-blue-500/25 group-hover:shadow-lg group-hover:shadow-blue-500/40 flex items-center justify-center transition-all">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-b from-blue-500 to-indigo-600 text-white shadow-md shadow-blue-500/25 flex items-center justify-center">
               <History className="w-6 h-6 stroke-[2]" />
             </div>
-            <span className="text-2xs font-medium text-gray-700 group-hover:text-indigo-600 transition-colors">历史库</span>
+            <span className="text-2xs font-medium text-gray-700">历史库</span>
           </motion.button>
 
           {/* 2. 积分中心 */}
           <motion.button
             onClick={onOpenPoints}
-            whileHover={{ scale: 1.06, y: -3 }}
             whileTap={{ scale: 0.9 }}
-            className="flex flex-col items-center gap-1.5 transition-all group cursor-pointer"
+            className="flex flex-col items-center gap-1.5 group cursor-pointer"
           >
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-b from-rose-500 to-red-600 text-white shadow-md shadow-rose-500/25 group-hover:shadow-lg group-hover:shadow-rose-500/40 flex items-center justify-center transition-all">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-b from-rose-500 to-red-600 text-white shadow-md shadow-rose-500/25 flex items-center justify-center">
               <Coins className="w-6 h-6 stroke-[2]" />
             </div>
-            <span className="text-2xs font-medium text-gray-700 group-hover:text-rose-600 transition-colors">积分中心</span>
+            <span className="text-2xs font-medium text-gray-700">积分中心</span>
           </motion.button>
 
           {/* 3. 经验攻略 */}
           <motion.button
             onClick={() => onOpenExperienceModal('guides')}
-            whileHover={{ scale: 1.06, y: -3 }}
             whileTap={{ scale: 0.9 }}
-            className="flex flex-col items-center gap-1.5 transition-all group cursor-pointer"
+            className="flex flex-col items-center gap-1.5 group cursor-pointer"
           >
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-b from-amber-500 to-orange-500 text-white shadow-md shadow-amber-500/25 group-hover:shadow-lg group-hover:shadow-amber-500/40 flex items-center justify-center transition-all">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-b from-amber-500 to-orange-500 text-white shadow-md shadow-amber-500/25 flex items-center justify-center">
               <GraduationCap className="w-6 h-6 stroke-[2]" />
             </div>
-            <span className="text-2xs font-medium text-gray-700 group-hover:text-amber-600 transition-colors">经验攻略</span>
+            <span className="text-2xs font-medium text-gray-700">经验攻略</span>
           </motion.button>
 
           {/* 4. 教务通知 */}
           <motion.button
             onClick={() => onOpenExperienceModal('notices')}
-            whileHover={{ scale: 1.06, y: -3 }}
             whileTap={{ scale: 0.9 }}
-            className="flex flex-col items-center gap-1.5 transition-all group cursor-pointer"
+            className="flex flex-col items-center gap-1.5 group cursor-pointer"
           >
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-b from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-500/25 group-hover:shadow-lg group-hover:shadow-emerald-500/40 flex items-center justify-center transition-all">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-b from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-500/25 flex items-center justify-center">
               <FileText className="w-6 h-6 stroke-[2]" />
             </div>
-            <span className="text-2xs font-medium text-gray-700 group-hover:text-emerald-600 transition-colors">教务通知</span>
+            <span className="text-2xs font-medium text-gray-700">教务通知</span>
           </motion.button>
         </div>
       </div>
@@ -208,19 +200,18 @@ export const MobileServicesView: React.FC<MobileServicesViewProps> = ({
 
         <div className="space-y-2">
           {featuredTeachers.map((teacher) => (
-            <motion.div
+            <div
               key={teacher.id}
               onClick={() => onSelectTeacher(teacher)}
-              whileTap={{ scale: 0.98 }}
-              className="p-3 bg-gray-50/70 hover:bg-gray-100/70 rounded-2xl border border-gray-100 shadow-2xs transition-all cursor-pointer flex items-center justify-between group"
+              className="p-3 bg-gray-50/70 rounded-2xl border border-gray-100 shadow-2xs transition-transform duration-150 active:scale-[0.98] cursor-pointer flex items-center justify-between group"
             >
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-700 font-bold flex items-center justify-center text-xs group-hover:bg-indigo-600 group-hover:text-white transition-colors shrink-0">
+                <div className="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-700 font-bold flex items-center justify-center text-xs shrink-0">
                   {teacher.name.charAt(0)}
                 </div>
                 <div>
                   <div className="flex items-center gap-1.5">
-                    <span className="font-bold text-gray-900 text-xs group-hover:text-indigo-600 transition-colors">
+                    <span className="font-bold text-gray-900 text-xs">
                       {teacher.name}
                     </span>
                     <span className="text-3xs text-gray-500">{teacher.title}</span>
@@ -240,7 +231,7 @@ export const MobileServicesView: React.FC<MobileServicesViewProps> = ({
                 <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
                 <span>{formatRating(teacher.overallScore)}</span>
               </div>
-            </motion.div>
+            </div>
           ))}
         </div>
       </div>

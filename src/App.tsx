@@ -55,7 +55,8 @@ import {
   Info,
   X
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, MotionConfig } from 'motion/react';
+import { TAB_VIEW_MOTION, MOBILE_SUBPAGE_MOTION } from './lib/motion';
 
 const isAiPath = () => /^\/ai\/?$/.test(window.location.pathname);
 
@@ -103,8 +104,9 @@ export default function App() {
   const [initialTeacherSearch, setInitialTeacherSearch] = useState('');
   const [isAiPage, setIsAiPage] = useState(isAiPath);
   const [hasOpenedAi, setHasOpenedAi] = useState(isAiPath);
-  const [aiExpansion, setAiExpansion] = useState<React.CSSProperties | null>(null);
-  const showAiContent = isAiPage && !aiExpansion;
+  const [aiAnim, setAiAnim] = useState<'entering' | 'exiting' | null>(null);
+  const isAiPageRef = useRef(isAiPage);
+  isAiPageRef.current = isAiPage;
   const [aiPrompt, setAiPrompt] = useState<{ text: string } | null>(null);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [hotTeachersOpen, setHotTeachersOpen] = useState(false);
@@ -114,21 +116,16 @@ export default function App() {
   const [selectedTeacher, setSelectedTeacher] = useState<Teacher | null>(null);
   const openTeacher = (teacher: Teacher) => setSelectedTeacher(teacher);
 
-  const openAiPage = (button: HTMLButtonElement, prompt?: string) => {
+  const prefersReducedMotion = () =>
+    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const openAiPage = (_button?: HTMLButtonElement, prompt?: string) => {
     if (isAiPath()) return;
     if (prompt?.trim()) setAiPrompt({ text: prompt.trim() });
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const rect = button.getBoundingClientRect();
-      const style = getComputedStyle(button);
-      const radius = Math.min(parseFloat(style.borderTopLeftRadius), rect.height / 2, rect.width / 2);
-      setAiExpansion({
-        '--ai-origin': `inset(${rect.top}px calc(100% - ${rect.right}px) calc(100% - ${rect.bottom}px) ${rect.left}px round ${radius}px)`,
-        '--ai-origin-color': style.backgroundColor,
-      } as React.CSSProperties);
-    }
     window.history.replaceState({ ...window.history.state, mainTab: currentTab, mobileSearchOpen, hotTeachersOpen }, '');
     window.history.pushState({ fromMain: true }, '', '/ai');
     setHasOpenedAi(true);
+    setAiAnim(prefersReducedMotion() ? null : 'entering');
     setIsAiPage(true);
     setIsSiteNoticeOpen(false);
   };
@@ -139,7 +136,7 @@ export default function App() {
       return;
     }
     window.history.replaceState(null, '', '/');
-    setAiExpansion(null);
+    setAiAnim(prefersReducedMotion() ? null : 'exiting');
     setIsAiPage(false);
     setMobileSearchOpen(false);
     setHotTeachersOpen(false);
@@ -155,7 +152,16 @@ export default function App() {
   useEffect(() => {
     const restorePage = (event: PopStateEvent) => {
       const showAi = isAiPath();
-      setAiExpansion(null);
+      const wasAi = isAiPageRef.current;
+      if (prefersReducedMotion()) {
+        setAiAnim(null);
+      } else if (showAi && !wasAi) {
+        setAiAnim('entering');
+      } else if (!showAi && wasAi) {
+        setAiAnim('exiting');
+      } else {
+        setAiAnim(null);
+      }
       setIsAiPage(showAi);
       setIsSiteNoticeOpen(false);
       setIsAuthModalOpen(false);
@@ -170,6 +176,31 @@ export default function App() {
     };
     window.addEventListener('popstate', restorePage);
     return () => window.removeEventListener('popstate', restorePage);
+  }, []);
+
+  useEffect(() => {
+    if (!aiAnim) return;
+    const timer = window.setTimeout(() => setAiAnim(null), 260);
+    return () => window.clearTimeout(timer);
+  }, [aiAnim]);
+
+  // Preload frequently used modal chunks on idle so first-open animations never stutter
+  useEffect(() => {
+    const preload = () => {
+      void import('./components/TeacherDetailModal');
+      void import('./components/ReviewModal');
+      void import('./components/AuthModal');
+      void import('./components/UserPointsModal');
+      void import('./components/ExperienceGuideModal');
+      void import('./components/AiAssistantPage');
+    };
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
+    if (w.requestIdleCallback) {
+      const id = w.requestIdleCallback(preload, { timeout: 2500 });
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(preload, 1200);
+    return () => window.clearTimeout(timer);
   }, []);
 
   useEffect(() => {
@@ -719,7 +750,11 @@ export default function App() {
     if (currentUser?.id) void loadUserPointsData(currentUser.id);
   };
 
+  const hideMainBehindAi = isAiPage && aiAnim === null;
+  const mobileScreenKey = hotTeachersOpen ? 'hot' : mobileSearchOpen ? 'search-hub' : 'tabs';
+
   return (
+    <MotionConfig reducedMotion="user">
     <div className={`${isAiPage ? 'min-h-dvh' : 'min-h-screen'} bg-white sm:bg-slate-100/90 text-gray-900 flex flex-col items-center relative`}>
       {/* Top Floating Toast Notification Banner */}
       <AnimatePresence>
@@ -760,36 +795,46 @@ export default function App() {
       {/* 1. MOBILE MODE: Pure, 100% faithful Quark mobile layout   */}
       {/* ========================================================= */}
       {viewMode === 'mobile' && (
-        <div inert={isAiPage} className={showAiContent ? 'hidden' : 'w-full flex justify-center py-0 sm:py-4'}>
-          <div className="w-full max-w-[430px] min-h-screen sm:min-h-[92vh] bg-white sm:rounded-3xl sm:shadow-[0_20px_60px_rgba(0,0,0,0.12)] sm:border sm:border-gray-200/80 relative overflow-x-hidden flex flex-col justify-between">
+        <div inert={isAiPage} className={hideMainBehindAi ? 'hidden' : 'w-full flex justify-center py-0 sm:py-4'}>
+          <div className="w-full max-w-[430px] min-h-screen sm:min-h-[92vh] bg-white sm:rounded-3xl sm:shadow-[0_20px_60px_rgba(0,0,0,0.12)] sm:border sm:border-gray-200/80 relative overflow-x-clip flex flex-col justify-between">
             
-            {/* Mobile Tab Views with Smooth Fade Transition */}
-            {hotTeachersOpen ? (
-              <MobileHotTeachers
-                teachers={teachers}
-                onBack={() => setHotTeachersOpen(false)}
-                onSelectTeacher={openTeacher}
-              />
-            ) : mobileSearchOpen ? (
-              <MobileSearchHub
-                onBack={() => setMobileSearchOpen(false)}
-                teachers={teachers}
-                colleges={colleges}
-                initialSearch={initialTeacherSearch}
-                onSelectTeacher={openTeacher}
-                onOpenReview={(teacher) => handleOpenReview(teacher)}
-              />
-            ) : (
-            <div className="flex-1 w-full relative overflow-x-hidden">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={currentTab}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.15, ease: 'easeOut' }}
-                  className="w-full"
-                >
+            {/* Mobile Subpages & Tab Views with Smooth GPU Transitions */}
+            <div className="flex-1 w-full relative overflow-x-clip">
+              <AnimatePresence mode="wait" initial={false}>
+                {mobileScreenKey === 'hot' ? (
+                  <motion.div key="hot" {...MOBILE_SUBPAGE_MOTION} className="w-full">
+                    <MobileHotTeachers
+                      teachers={teachers}
+                      onBack={() => setHotTeachersOpen(false)}
+                      onSelectTeacher={openTeacher}
+                    />
+                  </motion.div>
+                ) : mobileScreenKey === 'search-hub' ? (
+                  <motion.div key="search-hub" {...MOBILE_SUBPAGE_MOTION} className="w-full">
+                    <MobileSearchHub
+                      onBack={() => setMobileSearchOpen(false)}
+                      teachers={teachers}
+                      colleges={colleges}
+                      initialSearch={initialTeacherSearch}
+                      onSelectTeacher={openTeacher}
+                      onOpenReview={(teacher) => handleOpenReview(teacher)}
+                    />
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="tabs"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0, transition: { duration: 0.09 } }}
+                    transition={{ duration: 0.14 }}
+                    className="w-full relative overflow-x-clip"
+                  >
+                    <AnimatePresence mode="wait" initial={false}>
+                      <motion.div
+                        key={currentTab}
+                        {...TAB_VIEW_MOTION}
+                        className="w-full"
+                      >
                   {currentTab === 'home' && (
                     <MobileQuarkHome
                       onOpenNotice={() => setIsSiteNoticeOpen(true)}
@@ -867,10 +912,12 @@ export default function App() {
                       isUserAdmin={isUserAdmin}
                     />
                   )}
-                </motion.div>
+                      </motion.div>
+                    </AnimatePresence>
+                  </motion.div>
+                )}
               </AnimatePresence>
             </div>
-            )}
 
             {/* Quark Mobile Bottom Navigation Dock */}
             <BottomNav
@@ -885,7 +932,7 @@ export default function App() {
       {/* 2. DESKTOP MODE: Spacious, full-featured wide screen view */}
       {/* ========================================================= */}
       {viewMode === 'desktop' && (
-        <div inert={isAiPage} className={showAiContent ? 'hidden' : 'w-full flex flex-col items-center'}>
+        <div inert={isAiPage} className={hideMainBehindAi ? 'hidden' : 'w-full flex flex-col items-center'}>
           {/* Desktop Navigation Header */}
           <header className="w-full bg-white/95 backdrop-blur-md border-b border-gray-200/80 sticky top-0 z-30 shadow-2xs">
             <div className="max-w-6xl mx-auto px-3 lg:px-6 h-16 flex items-center justify-between gap-2">
@@ -914,57 +961,36 @@ export default function App() {
 
               {/* Desktop Nav Items */}
               <nav aria-label="主导航" className="flex items-center gap-1.5 bg-gray-100/90 p-1.5 rounded-2xl border border-gray-200/60">
-                <motion.button
-                  whileTap={{ scale: 0.94 }}
-                  onClick={() => openTab('home')}
-                  className={`flex items-center gap-1.5 px-2.5 lg:px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-                    currentTab === 'home'
-                      ? 'bg-white text-gray-950 shadow-xs'
-                      : 'text-gray-600 hover:text-gray-950 hover:bg-white/50'
-                  }`}
-                >
-                  <BookOpen className="w-4 h-4" />
-                  <span>首页推荐</span>
-                </motion.button>
-
-                <motion.button
-                  whileTap={{ scale: 0.94 }}
-                  onClick={() => openTab('search')}
-                  className={`flex items-center gap-1.5 px-2.5 lg:px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-                    currentTab === 'search'
-                      ? 'bg-white text-gray-950 shadow-xs'
-                      : 'text-gray-600 hover:text-gray-950 hover:bg-white/50'
-                  }`}
-                >
-                  <Search className="w-4 h-4" />
-                  <span>教师库 (免费)</span>
-                </motion.button>
-
-                <motion.button
-                  whileTap={{ scale: 0.94 }}
-                  onClick={() => openTab('recommend')}
-                  className={`flex items-center gap-1.5 px-2.5 lg:px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-                    currentTab === 'recommend'
-                      ? 'bg-white text-gray-950 shadow-xs'
-                      : 'text-gray-600 hover:text-gray-950 hover:bg-white/50'
-                  }`}
-                >
-                  <Sliders className="w-4 h-4" />
-                  <span>智能选课</span>
-                </motion.button>
-
-                <motion.button
-                  whileTap={{ scale: 0.94 }}
-                  onClick={() => openTab('profile')}
-                  className={`flex items-center gap-1.5 px-2.5 lg:px-4 py-2 rounded-xl text-xs font-bold transition-all relative ${
-                    currentTab === 'profile'
-                      ? 'bg-white text-gray-950 shadow-xs'
-                      : 'text-gray-600 hover:text-gray-950 hover:bg-white/50'
-                  }`}
-                >
-                  <User className="w-4 h-4" />
-                  <span>个人中心</span>
-                </motion.button>
+                {([
+                  { id: 'home' as NavTab, label: '首页推荐', icon: BookOpen },
+                  { id: 'search' as NavTab, label: '教师库 (免费)', icon: Search },
+                  { id: 'recommend' as NavTab, label: '智能选课', icon: Sliders },
+                  { id: 'profile' as NavTab, label: '个人中心', icon: User },
+                ]).map(({ id, label, icon: Icon }) => {
+                  const isActive = currentTab === id;
+                  return (
+                    <motion.button
+                      key={id}
+                      whileTap={{ scale: 0.95 }}
+                      onClick={() => openTab(id)}
+                      className={`relative flex items-center gap-1.5 px-2.5 lg:px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                        isActive
+                          ? 'text-gray-950'
+                          : 'text-gray-600 hover:text-gray-950 hover:bg-white/50'
+                      }`}
+                    >
+                      {isActive && (
+                        <motion.span
+                          layoutId="desktopActiveNavPill"
+                          transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                          className="absolute inset-0 bg-white rounded-xl shadow-xs"
+                        />
+                      )}
+                      <Icon className="w-4 h-4 relative z-10" />
+                      <span className="relative z-10">{label}</span>
+                    </motion.button>
+                  );
+                })}
               </nav>
 
               {/* Auth, Points & AI Quick Buttons */}
@@ -1044,14 +1070,12 @@ export default function App() {
           </header>
 
           {/* Desktop Views with AnimatePresence */}
-          <main className="w-full max-w-6xl mx-auto px-6 py-4 overflow-x-hidden">
-            <AnimatePresence mode="wait">
+          <main className="w-full max-w-6xl mx-auto px-6 py-4 overflow-x-clip relative">
+            <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={currentTab}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.15, ease: 'easeOut' }}
+                {...TAB_VIEW_MOTION}
+                className="w-full"
               >
                 {currentTab === 'home' && (
                   <DesktopQuarkHome
@@ -1142,15 +1166,11 @@ export default function App() {
         </div>
       )}
 
-      {aiExpansion && (
-        <div aria-hidden="true" className="ai-entry-expansion" style={aiExpansion}
-          onAnimationEnd={() => setAiExpansion(null)} />
-      )}
       {hasOpenedAi && (
-        <Suspense fallback={showAiContent ? <p role="status" className="p-6 text-sm text-slate-500">正在加载 AI 助手…</p> : null}>
+        <Suspense fallback={isAiPage ? <p role="status" className="p-6 text-sm text-slate-500">正在加载 AI 助手…</p> : null}>
           <AiAssistantPage
             key={currentUser?.id || 'guest'}
-            isActive={showAiContent}
+            isActive={isAiPage}
             isMobile={viewMode === 'mobile'}
             onBack={closeAiPage}
             authReady={authReady}
@@ -1161,126 +1181,135 @@ export default function App() {
             onPromptChange={setAiPrompt}
             onLogin={() => handleOpenAuth('login')}
             onBalance={handleAiBalance}
+            animState={aiAnim}
+            onAnimEnd={() => setAiAnim(null)}
           />
         </Suspense>
       )}
 
       {/* ========================================================= */}
-      {/* Shared Modals                                             */}
       {/* ========================================================= */}
-      
+      {/* Shared Modals (Suspense wraps each AnimatePresence so exit plays reliably and modals stay isolated) */}
+      {/* ========================================================= */}
       {/* 1. 教师主页 / 详细六维评测 Modal */}
-      <AnimatePresence>
-        {selectedTeacher && (
-          <Suspense fallback={<LazyFallback />}>
-          <TeacherDetailModal
-            teacher={teachers.find(t => t.id === selectedTeacher.id) || selectedTeacher}
-            reviews={reviews}
-            onClose={() => setSelectedTeacher(null)}
-            onOpenReview={(t) => handleOpenReview(t)}
-            onLikeReview={handleLikeReview}
-            likedReviewIds={likedReviewIds}
-            pendingLikeIds={pendingLikeIds}
-            refreshToken={reviewRevision}
-            likesLoading={likesLoading}
-          />
-          </Suspense>
-        )}
-      </AnimatePresence>
+      <Suspense fallback={<LazyFallback />}>
+        <AnimatePresence>
+          {selectedTeacher && (
+            <TeacherDetailModal
+              key="teacher-detail-modal"
+              teacher={teachers.find(t => t.id === selectedTeacher.id) || selectedTeacher}
+              reviews={reviews}
+              onClose={() => setSelectedTeacher(null)}
+              onOpenReview={(t) => handleOpenReview(t)}
+              onLikeReview={handleLikeReview}
+              likedReviewIds={likedReviewIds}
+              pendingLikeIds={pendingLikeIds}
+              refreshToken={reviewRevision}
+              likesLoading={likesLoading}
+            />
+          )}
+        </AnimatePresence>
+      </Suspense>
 
       {/* 3. 评价打分 Modal */}
-      <AnimatePresence>
-        {isReviewModalOpen && (
-          <Suspense fallback={<LazyFallback />}>
-          <ReviewModal
-            isOpen={isReviewModalOpen}
-            onClose={() => setIsReviewModalOpen(false)}
-            teachers={teachers}
-            preselectedTeacher={reviewTargetTeacher}
-            currentUser={currentUser}
-            onSubmitReview={handleSubmitReview}
-          />
-          </Suspense>
-        )}
-      </AnimatePresence>
+      <Suspense fallback={<LazyFallback />}>
+        <AnimatePresence>
+          {isReviewModalOpen && (
+            <ReviewModal
+              key="review-modal"
+              isOpen={isReviewModalOpen}
+              onClose={() => setIsReviewModalOpen(false)}
+              teachers={teachers}
+              preselectedTeacher={reviewTargetTeacher}
+              currentUser={currentUser}
+              onSubmitReview={handleSubmitReview}
+            />
+          )}
+        </AnimatePresence>
+      </Suspense>
 
       {/* 4. 积分中心 Modal */}
-      <AnimatePresence>
-        {isPointsModalOpen && (
-          <Suspense fallback={<LazyFallback />}>
-          <UserPointsModal
-            isOpen={isPointsModalOpen}
-            onClose={() => setIsPointsModalOpen(false)}
-            points={userPoints}
-            transactions={transactions}
-            hasCheckedInToday={hasCheckedInToday}
-            isCheckingIn={isCheckingIn}
-            isCheckinStatusLoading={isCheckinStatusLoading}
-            onCheckIn={handleCheckIn}
-            onOpenReview={() => handleOpenReview()}
-          />
-          </Suspense>
-        )}
-      </AnimatePresence>
+      <Suspense fallback={<LazyFallback />}>
+        <AnimatePresence>
+          {isPointsModalOpen && (
+            <UserPointsModal
+              key="points-modal"
+              isOpen={isPointsModalOpen}
+              onClose={() => setIsPointsModalOpen(false)}
+              points={userPoints}
+              transactions={transactions}
+              hasCheckedInToday={hasCheckedInToday}
+              isCheckingIn={isCheckingIn}
+              isCheckinStatusLoading={isCheckinStatusLoading}
+              onCheckIn={handleCheckIn}
+              onOpenReview={() => handleOpenReview()}
+            />
+          )}
+        </AnimatePresence>
+      </Suspense>
 
       {/* 6. 经验攻略 / 教务通知 / 历史迁移说明 Modal */}
-      <AnimatePresence>
-        {isExperienceModalOpen && (
-          <Suspense fallback={<LazyFallback />}>
-          <ExperienceGuideModal
-            isOpen={isExperienceModalOpen}
-            onClose={() => setIsExperienceModalOpen(false)}
-            defaultTab={experienceTab}
-          />
-          </Suspense>
-        )}
-      </AnimatePresence>
+      <Suspense fallback={<LazyFallback />}>
+        <AnimatePresence>
+          {isExperienceModalOpen && (
+            <ExperienceGuideModal
+              key="experience-guide-modal"
+              isOpen={isExperienceModalOpen}
+              onClose={() => setIsExperienceModalOpen(false)}
+              defaultTab={experienceTab}
+            />
+          )}
+        </AnimatePresence>
+      </Suspense>
 
       <AnimatePresence>
         {isSiteNoticeOpen && (
-          <AgentNoticeModal onClose={() => setIsSiteNoticeOpen(false)} />
+          <AgentNoticeModal key="agent-notice-modal" onClose={() => setIsSiteNoticeOpen(false)} />
         )}
       </AnimatePresence>
 
       {/* 7. Supabase 用户认证 Modal (登录 / 注册) */}
-      <AnimatePresence>
-        {isAuthModalOpen && (
-          <Suspense fallback={<LazyFallback />}>
-          <AuthModal
-            isOpen={isAuthModalOpen}
-            onClose={() => setIsAuthModalOpen(false)}
-            initialMode={authModalMode}
-            colleges={colleges}
-            onAuthSuccess={(user) => {
-              applyCurrentUser(user);
-              setAiLoginRevision(value => value + 1);
-              loadUserPointsData(user.id, false);
-              setIsAuthModalOpen(false);
-            }}
-          />
-          </Suspense>
-        )}
-      </AnimatePresence>
+      <Suspense fallback={<LazyFallback />}>
+        <AnimatePresence>
+          {isAuthModalOpen && (
+            <AuthModal
+              key="auth-modal"
+              isOpen={isAuthModalOpen}
+              onClose={() => setIsAuthModalOpen(false)}
+              initialMode={authModalMode}
+              colleges={colleges}
+              onAuthSuccess={(user) => {
+                applyCurrentUser(user);
+                setAiLoginRevision(value => value + 1);
+                loadUserPointsData(user.id, false);
+                setIsAuthModalOpen(false);
+              }}
+            />
+          )}
+        </AnimatePresence>
+      </Suspense>
 
       {/* 8. 管理员审核后台工作台 Modal */}
-      <AnimatePresence>
-        {isAdminAuditModalOpen && currentUser && (
-          <Suspense fallback={<LazyFallback />}>
-          <AdminAuditModal
-            isOpen={isAdminAuditModalOpen}
-            onClose={() => setIsAdminAuditModalOpen(false)}
-            reviews={reviews}
-            teachers={teachers}
-            onApproveReview={handleApproveReview}
-            onRejectReview={handleRejectReview}
-            onDeleteReview={handleDeleteReview}
-            onRefreshReviews={handleRefreshReviews}
-            currentUserEmail={currentUser?.email}
-            currentUserId={currentUser?.id}
-          />
-          </Suspense>
-        )}
-      </AnimatePresence>
+      <Suspense fallback={<LazyFallback />}>
+        <AnimatePresence>
+          {isAdminAuditModalOpen && currentUser && (
+            <AdminAuditModal
+              key="admin-audit-modal"
+              isOpen={isAdminAuditModalOpen}
+              onClose={() => setIsAdminAuditModalOpen(false)}
+              reviews={reviews}
+              teachers={teachers}
+              onApproveReview={handleApproveReview}
+              onRejectReview={handleRejectReview}
+              onDeleteReview={handleDeleteReview}
+              onRefreshReviews={handleRefreshReviews}
+              currentUserEmail={currentUser?.email}
+              currentUserId={currentUser?.id}
+            />
+          )}
+        </AnimatePresence>
+      </Suspense>
     </div>
+    </MotionConfig>
   );
 }

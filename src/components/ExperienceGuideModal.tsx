@@ -2,6 +2,7 @@ import { ModalFrame } from './ModalFrame';
 import React, { useState } from 'react';
 import { X, ArrowRight } from 'lucide-react';
 import { motion } from 'motion/react';
+import { BACKDROP_MOTION, useModalPanelMotion } from '../lib/motion';
 import { NoticesPanel } from './NoticesPanel';
 
 interface ExperienceGuideModalProps {
@@ -15,24 +16,20 @@ export const ExperienceGuideModal: React.FC<ExperienceGuideModalProps> = ({
   defaultTab = 'guides',
 }) => {
   const [activeTab, setActiveTab] = useState<'guides' | 'notices' | 'history'>(defaultTab);
+  const panelMotion = useModalPanelMotion();
 
   return (
     <ModalFrame id="experience-guide-modal" label="经验攻略" onClose={onClose}>
       {/* Backdrop */}
       <motion.div 
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
+        {...BACKDROP_MOTION}
         onClick={onClose}
         className="absolute inset-0 bg-black/50 backdrop-blur-xs"
       />
 
       <motion.div 
         id="experience-guide-content"
-        initial={{ opacity: 0, y: 40, scale: 0.96 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 30, scale: 0.96 }}
-        transition={{ type: 'spring', damping: 28, stiffness: 350 }}
+        {...panelMotion}
         className="modal-panel relative z-10 bg-white w-full max-w-lg h-[88vh] h-[88dvh] sm:h-auto max-h-[88vh] max-h-[88dvh] sm:max-h-[85vh] rounded-t-3xl sm:rounded-3xl flex flex-col shadow-2xl overflow-hidden"
       >
         {/* Header */}
@@ -71,6 +68,7 @@ export const ExperienceGuideModal: React.FC<ExperienceGuideModalProps> = ({
             {activeTab === 'guides' && (
               <motion.div 
                 layoutId="guideTabLine"
+                transition={{ type: 'spring', stiffness: 420, damping: 32 }}
                 className="absolute bottom-0 left-0 right-0 h-0.5 bg-indigo-600 rounded-full" 
               />
             )}
@@ -86,6 +84,7 @@ export const ExperienceGuideModal: React.FC<ExperienceGuideModalProps> = ({
             {activeTab === 'notices' && (
               <motion.div
                 layoutId="guideTabLine"
+                transition={{ type: 'spring', stiffness: 420, damping: 32 }}
                 className="absolute bottom-0 left-0 right-0 h-0.5 bg-indigo-600 rounded-full"
               />
             )}
@@ -101,6 +100,7 @@ export const ExperienceGuideModal: React.FC<ExperienceGuideModalProps> = ({
             {activeTab === 'history' && (
               <motion.div 
                 layoutId="guideTabLine"
+                transition={{ type: 'spring', stiffness: 420, damping: 32 }}
                 className="absolute bottom-0 left-0 right-0 h-0.5 bg-indigo-600 rounded-full" 
               />
             )}
@@ -116,11 +116,7 @@ export const ExperienceGuideModal: React.FC<ExperienceGuideModalProps> = ({
               </div>
 
               {/* Guide items */}
-              <motion.div 
-                whileHover={{ y: -2 }}
-                whileTap={{ scale: 0.98 }}
-                className="p-4 bg-gray-50/80 hover:bg-gray-100/80 rounded-2xl border border-gray-100 space-y-2 transition-all cursor-pointer"
-              >
+              <div className="p-4 bg-gray-50/80 hover:bg-gray-100/80 rounded-2xl border border-gray-100 space-y-2 transition-[background-color,transform] duration-150 sm:hover:-translate-y-0.5 active:scale-[0.985] cursor-pointer">
                 <div className="flex items-center justify-between">
                   <span className="px-2 py-0.5 rounded-full text-3xs font-bold bg-blue-100 text-blue-700">
                     保研综测
@@ -139,13 +135,9 @@ export const ExperienceGuideModal: React.FC<ExperienceGuideModalProps> = ({
                     查看全文 <ArrowRight className="w-3.5 h-3.5" />
                   </span>
                 </div>
-              </motion.div>
+              </div>
 
-              <motion.div 
-                whileHover={{ y: -2 }}
-                whileTap={{ scale: 0.98 }}
-                className="p-4 bg-gray-50/80 hover:bg-gray-100/80 rounded-2xl border border-gray-100 space-y-2 transition-all cursor-pointer"
-              >
+              <div className="p-4 bg-gray-50/80 hover:bg-gray-100/80 rounded-2xl border border-gray-100 space-y-2 transition-[background-color,transform] duration-150 sm:hover:-translate-y-0.5 active:scale-[0.985] cursor-pointer">
                 <div className="flex items-center justify-between">
                   <span className="px-2 py-0.5 rounded-full text-3xs font-bold bg-emerald-100 text-emerald-700">
                     转专业指南
@@ -164,7 +156,7 @@ export const ExperienceGuideModal: React.FC<ExperienceGuideModalProps> = ({
                     查看全文 <ArrowRight className="w-3.5 h-3.5" />
                   </span>
                 </div>
-              </motion.div>
+              </div>
             </div>
           )}
 

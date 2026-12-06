@@ -10,6 +10,7 @@ import {
   Users, UserPlus, Database, RefreshCw, Check, Copy, UserCog, Plus
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import { BACKDROP_MOTION, useModalPanelMotion } from '../lib/motion';
 import { checkSensitiveContent } from '../utils/sensitiveFilter';
 import { supabaseService } from '../services/supabaseService';
 
@@ -325,14 +326,14 @@ export const AdminAuditModal: React.FC<AdminAuditModalProps> = ({
     }
   };
 
+  const panelMotion = useModalPanelMotion();
+
   if (!isOpen) return null;
   return (
     <ModalFrame id="admin-modal" label="管理员工作台" onClose={onClose}>
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-xs" />
+      <motion.div {...BACKDROP_MOTION} onClick={onClose} className="absolute inset-0 bg-black/60 backdrop-blur-xs" />
       <motion.div
-        initial={{ opacity: 0, scale: 0.96 }}
-        animate={{ opacity: 1, scale: 1 }}
-        exit={{ opacity: 0, scale: 0.96 }}
+        {...panelMotion}
         className="modal-panel relative bg-white w-full max-w-4xl max-h-[90vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden border border-gray-100"
       >
         {/* Header */}
