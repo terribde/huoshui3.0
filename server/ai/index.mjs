@@ -2,10 +2,13 @@ import { createAgent, run } from './agent.mjs';
 import { createApp } from './app.mjs';
 import { createWebRouter } from './web.mjs';
 import { RedisConversations, SupabaseBilling } from './storage.mjs';
+import { createTeacherCatalog } from './catalog.mjs';
+import { createTeacherTools } from './tools/teacher-tools.mjs';
 import { createClient } from '@supabase/supabase-js';
 import Redis from 'ioredis';
 
-const agent = createAgent();
+const teacherCatalog = createTeacherCatalog();
+const agent = createAgent(process.env, createTeacherTools(teacherCatalog));
 const invoke = (input, signal) => run(agent, input, { stream: true, signal, maxTurns: 3 });
 let webRouter, redis, recovery;
 if (process.env.AI_WEB_ENABLED === 'true') {

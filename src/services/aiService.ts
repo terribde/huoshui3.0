@@ -2,6 +2,7 @@ import { supabase } from '../lib/supabase';
 export type AiConfig = { available: boolean; cost: number | null; balance: number; maxLength: number };
 export type AiStatus = { status: 'pending' | 'settled' | 'refunded' | 'not_found'; balance?: number; cost?: number; reply?: string };
 export type AiEvent = AiStatus & { type: string; text?: string; message?: string; phase?: string; requestId?: string };
+export class AiAuthError extends Error {}
 export function newAiId() {
   // getRandomValues works over HTTP; randomUUID requires a secure context.
   const bytes = crypto.getRandomValues(new Uint8Array(16));
@@ -12,7 +13,7 @@ export function newAiId() {
 async function headers() {
   const session = await supabase?.auth.getSession();
   const token = session?.data.session?.access_token;
-  if (!token) throw new Error('请先登录后使用 AI 助手');
+  if (!token) throw new AiAuthError('请先登录后使用 AI 助手');
   return { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
 }
 async function json<T>(path: string, method = 'GET'): Promise<T> {
@@ -20,10 +21,11 @@ async function json<T>(path: string, method = 'GET'): Promise<T> {
   try {
     response = await fetch(`/api/ai${path}`, { method, headers: await headers(), signal: AbortSignal.timeout(15000) });
   } catch (err: any) {
-    if (err?.message === '请先登录后使用 AI 助手') throw err;
+    if (err instanceof AiAuthError) throw err;
     throw new Error('检测到后端 AI 服务不可用或未连接');
   }
 
+  if (response.status === 401) throw new AiAuthError('登录已过期，请重新登录');
   const contentType = response.headers.get('content-type') || '';
   if (!contentType.includes('application/json')) {
     throw new Error('检测到后端 AI 服务不可用或未连接');
@@ -54,10 +56,11 @@ export const aiService = {
       response = await fetch('/api/ai/chat', { method: 'POST', headers: await headers(), body: JSON.stringify(body), signal });
     } catch (err: any) {
       if (signal.aborted) throw err;
-      if (err?.message === '请先登录后使用 AI 助手') throw err;
+      if (err instanceof AiAuthError) throw err;
       throw new Error('检测到后端 AI 服务不可用或未连接');
     }
 
+    if (response.status === 401) throw new AiAuthError('登录已过期，请重新登录');
     if (!response.ok) {
       const contentType = response.headers.get('content-type') || '';
       if (contentType.includes('application/json')) {

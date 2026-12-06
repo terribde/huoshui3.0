@@ -1,6 +1,6 @@
 # AI 聊天服务
 
-现已接入网站聊天框、Supabase 登录与动态积分、Redis 临时上下文。尚未接教师查询工具。
+现已接入网站聊天框、Supabase 登录与动态积分、Redis 临时上下文，以及教师搜索、评分汇总和已审核评价查询工具。
 独立 npm 包，使用自身 package-lock.json；安装：`npm ci --omit=dev --ignore-scripts`。
 
 ## 服务器
@@ -11,6 +11,7 @@
 - 配置：`/etc/swjtu-ai.env`，root 所有，权限 600；不要提交真实配置。
 - 仅监听 `127.0.0.1:3002`；nginx 网站通过 HTTP 80 / HTTPS 443 的 `/api/ai/` 转发此服务。当前访问地址为 `http://47.108.145.230/` 或 `https://huoshui3.top/`。
 - 模型：deepseek-flash；Chat Completions；thinking enabled，reasoning_effort low。
+- 站内只读工具通过 `TEACHER_API_BASE_URL`（默认 `http://127.0.0.1:3001`）访问教师缓存 API；工具固定为教师搜索、评分汇总和已审核评价查询，不开放任意 SQL 或写操作。
 - 仅发送最终回答文字；不发送 reasoning_content，不启用 OpenAI tracing。
 - 请求总超时 120 秒，最大输出 4096 tokens（思考也可能消耗额度），并发最多 2，输入最多 1000 字符。
 - 断开取消不能撤销已经产生的模型费用。网站失败/取消请求退积分；会话 Redis TTL 为一小时，最多八个已结算轮次、约两万历史字符，不写入持久聊天表。
