@@ -57,6 +57,14 @@ export async function readAll(loadPage) {
 
 export function createSource(client) {
   return {
+    async cacheSnapshot(kind, id, includeRows = false, shards = null) {
+      const { data, error } = await client.rpc('swjtu_cache_snapshot', {
+        p_kind: kind, p_id: id, p_include_rows: includeRows, p_shards: shards,
+      });
+      if (error?.code === 'PGRST202') return null;
+      if (error) throw new Error(error.message);
+      return data;
+    },
     async terms() {
       return readAll((from, to) => client.from('terms').select('id,year_term,is_current',
         { count: from === 0 ? 'exact' : undefined }).order('id').range(from, to));

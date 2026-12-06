@@ -1,3 +1,5 @@
+import { createSurveyStore } from './survey/store.mjs';
+import { createSiteFuturePollStore } from './site-future-poll.mjs';
 import Redis from 'ioredis';
 import { createClient } from '@supabase/supabase-js';
 import { createSource } from './data.mjs';
@@ -25,7 +27,7 @@ const cache = new CatalogCache(redis, createSource(client), {
   ttl: Number(process.env.CACHE_TTL_SECONDS || 604800),
 });
 await redis.connect().catch(error => cache.failure(error));
-await cache.synchronize().catch(error => console.warn('[startup]', error.message));
+
 let visitStore;
 let analytics;
 if (process.env.ANALYTICS_ENABLED === 'true') {
@@ -36,13 +38,19 @@ if (process.env.ANALYTICS_ENABLED === 'true') {
   });
   analytics = createAnalytics({ store: visitStore, redis, prefix: process.env.CACHE_PREFIX || 'swjtu:prod:cache:v1:' });
 }
-const app = createApp({ cache, authClient: client, userClient: makeClient, analytics,
+const { DatabaseSync } = await import('node:sqlite');
+const surveyDbPath = process.env.SURVEY_DB_PATH || '/var/lib/swjtu-cache/survey.sqlite';
+const surveyStore = createSurveyStore(DatabaseSync, surveyDbPath);
+const siteFuturePoll = createSiteFuturePollStore(DatabaseSync, surveyDbPath);
+const app = createApp({ surveyStore, siteFuturePoll, cache, authClient: client, userClient: makeClient, analytics,
   analyticsToken: process.env.ANALYTICS_READ_TOKEN,
   analyticsOrigins: (process.env.ANALYTICS_ALLOWED_ORIGINS || '').split(',').map(value => value.trim()).filter(Boolean),
 });
 const server = app.listen(Number(process.env.PORT || 3001), process.env.HOST || '127.0.0.1', () => {
   console.info('[api] listening on loopback');
 });
+// Serve requests while the cache warms; cache reads already support bypass.
+cache.synchronize().catch(error => console.warn('[startup]', error.message));
 const syncSeconds = Number(process.env.CACHE_SYNC_SECONDS || 3600);
 const timer = setInterval(() => {
   if (!cache.available || Date.now() - cache.lastSync >= syncSeconds * 1000) {
@@ -52,5 +60,5 @@ const timer = setInterval(() => {
 timer.unref();
 for (const signal of ['SIGTERM', 'SIGINT']) process.on(signal, () => {
   clearInterval(timer);
-  server.close(async () => { await cache.tail; visitStore?.close(); redis.disconnect(); process.exit(0); });
+  server.close(async () => { await cache.tail; visitStore?.close(); siteFuturePoll.close(); surveyStore.close(); redis.disconnect(); process.exit(0); });
 });

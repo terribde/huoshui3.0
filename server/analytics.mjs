@@ -3,6 +3,7 @@ import { dirname } from 'node:path';
 import { randomUUID, timingSafeEqual } from 'node:crypto';
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const normalizeVisitorId = value => typeof value === 'string' && uuid.test(value) ? value.toLowerCase() : null;
 const failure = (status, message) => Object.assign(new Error(message), { status });
 const range = days => { if (![7, 14, 30, 90].includes(days)) throw failure(400, 'Invalid analytics range'); };
 export function createVisitStore(DatabaseSync, { path, timeZone = 'Asia/Tokyo', now = Date.now }) {
@@ -21,8 +22,9 @@ export function createVisitStore(DatabaseSync, { path, timeZone = 'Asia/Tokyo', 
   return {
     timeZone, generation: meta.generation,
     record({ eventId, visitorId }) {
-      if (typeof eventId !== 'string' || typeof visitorId !== 'string' || !uuid.test(eventId) || !uuid.test(visitorId)) throw failure(400, 'Invalid visit');
-      eventId = eventId.toLowerCase(); visitorId = visitorId.toLowerCase();
+      visitorId = normalizeVisitorId(visitorId);
+      if (typeof eventId !== 'string' || !uuid.test(eventId) || !visitorId) throw failure(400, 'Invalid visit');
+      eventId = eventId.toLowerCase();
       const timestamp = now();
       db.exec('BEGIN IMMEDIATE');
       try {
