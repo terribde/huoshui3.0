@@ -1,10 +1,16 @@
-import {StrictMode} from 'react';
+import {lazy, Suspense, StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
-import App from './App.tsx';
+const isSurvey = /^\/survey\/?$/.test(window.location.pathname);
+const App = lazy(() => isSurvey ? import('./survey/Survey') : import('./App.tsx'));
 import './index.css';
+import { startVisitTracking } from './lib/analytics';
+
+if (!isSurvey) startVisitTracking();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <Suspense fallback={null}>
+      <App />
+    </Suspense>
   </StrictMode>,
 );

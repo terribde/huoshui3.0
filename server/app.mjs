@@ -1,6 +1,8 @@
+import { mountSurvey } from './survey/store.mjs';
 import express from 'express';
+import { mountAnalytics, normalizeVisitorId } from './analytics.mjs';
 import { pagination, teacherOptions, teacherPage, reviewPage } from './data.mjs';
-import { timetableOptions, timetableRecommendations } from './timetable.mjs';
+import { timetableOptions, timetableRecommendations, teacherSections } from './timetable.mjs';
 import { noticeOptions, createNoticeReader } from './notices.mjs';
 
 const asyncRoute = fn => (req, res, next) => Promise.resolve(fn(req, res)).catch(next);
@@ -16,7 +18,7 @@ function check(result) {
   return result.data;
 }
 
-export function createApp({ cache, authClient, userClient, logger = console }) {
+export function createApp({ cache, authClient, userClient, analytics, analyticsToken, analyticsOrigins, surveyStore, siteFuturePoll, logger = console }) {
   const app = express();
   const readNotices = createNoticeReader(authClient);
   app.disable('x-powered-by');
@@ -26,7 +28,33 @@ export function createApp({ cache, authClient, userClient, logger = console }) {
     res.set('Cache-Control', 'no-store');
     next();
   });
+  mountSurvey(app, surveyStore);
+  if (siteFuturePoll) {
+    const pollPath = '/api/site-future-poll';
+    const withVisitor = handler => (req, res, next) => {
+      const visitorId = normalizeVisitorId(req.body.visitorId);
+      if (!visitorId) return next(httpError(400, '访客标识无效，请刷新页面后重试'));
+      handler(req, res, visitorId);
+    };
+    app.post(`${pollPath}/status`, withVisitor((_req, res, visitorId) => {
+      res.json({ data: siteFuturePoll.read(visitorId) });
+    }));
+    app.post(pollPath, withVisitor((req, res, visitorId) => {
+      const { choice, suggestedName } = req.body;
+      if (![1, 2, 3, 4].includes(choice)) throw httpError(400, '请选择一个有效的投票选项');
+      let name = null;
+      if (choice === 2) {
+        if (typeof suggestedName !== 'string' || !suggestedName.trim()) throw httpError(400, '请输入建议站名');
+        if (suggestedName.length > 60 || /[\x00-\x1F\x7F]/.test(suggestedName)) {
+          throw httpError(400, '站名建议请填写一行，最多 60 字');
+        }
+        name = suggestedName.trim();
+      }
+      res.json({ data: siteFuturePoll.vote(visitorId, choice, name) });
+    }));
+  }
   app.get('/health', (_req, res) => res.json({ ok: true, cache: cache.available ? 'ready' : 'bypass', lastSync: cache.lastSync }));
+  mountAnalytics(app, { analytics, readToken: analyticsToken, origins: analyticsOrigins });
   app.get('/api/timetable/recommendations', asyncRoute(async (req, res) => {
     let options;
     try { options = timetableOptions(req.query); }
@@ -49,8 +77,18 @@ export function createApp({ cache, authClient, userClient, logger = console }) {
   }));
   app.get('/api/teachers/:id', asyncRoute(async (req, res) => {
     const teacherId = id(req.params.id);
-    const result = await cache.teachers();
-    res.set('X-Cache', result.cache).json({ data: result.rows.find(row => row.id === teacherId) || null });
+    const result = await cache.teacher(teacherId);
+    res.set('X-Cache', result.cache).json({ data: result.row });
+  }));
+  app.get('/api/teachers/:id/sections', asyncRoute(async (req, res) => {
+    const teacherId = id(req.params.id);
+    const terms = await cache.terms();
+    const current = terms.rows.filter(term => term.is_current);
+    if (current.length !== 1) throw httpError(503, 'Current term is not configured uniquely');
+    const timetable = await cache.timetable(current[0].id);
+    const states = [terms.cache, timetable.cache];
+    res.set('X-Cache', states.includes('BYPASS') ? 'BYPASS' : states.includes('MISS') ? 'MISS' : 'HIT')
+      .json({ data: teacherSections(timetable.rows, teacherId) });
   }));
   app.get('/api/teachers/:id/reviews', asyncRoute(async (req, res) => {
     const teacherId = id(req.params.id);

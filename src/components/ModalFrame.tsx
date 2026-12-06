@@ -6,8 +6,8 @@ let previousOverflow = '';
 let previousRootOverflow = '';
 let previousAppInert = false;
 
-export function ModalFrame({ id, label, onClose, children }: {
-  id: string; label: string; onClose: () => void; children: React.ReactNode;
+export function ModalFrame({ id, label, onClose, children, className = '' }: {
+  id: string; label: string; onClose: () => void; children: React.ReactNode; className?: string;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
@@ -65,6 +65,6 @@ export function ModalFrame({ id, label, onClose, children }: {
       if (previousFocus?.isConnected) previousFocus.focus({preventScroll:true});
     };
   }, []);
-  return createPortal(<div ref={root} id={id} className="app-modal" style={viewport}
+  return createPortal(<div ref={root} id={id} className={`app-modal ${className}`} style={viewport}
     role="dialog" aria-modal="true" aria-label={label} tabIndex={-1}>{children}</div>,document.body);
 }

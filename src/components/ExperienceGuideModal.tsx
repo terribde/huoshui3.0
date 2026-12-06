@@ -38,7 +38,14 @@ export const ExperienceGuideModal: React.FC<ExperienceGuideModalProps> = ({
         {/* Header */}
         <div className="shrink-0 p-5 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-indigo-50 to-white">
           <div>
-            <h3 className="text-lg font-bold text-gray-900">交大知识库 & 校园动态</h3>
+            <div className="flex items-center gap-2 flex-wrap">
+              <h3 className="text-lg font-bold text-gray-900">交大知识库 & 校园动态</h3>
+              {activeTab === 'guides' && (
+                <span className="px-2 py-0.5 rounded-full bg-gray-100 border border-gray-200 text-2xs font-semibold text-gray-500">
+                  预览版 · 暂时不可用
+                </span>
+              )}
+            </div>
             <p className="text-xs text-gray-500">经验攻略与教务资讯</p>
           </div>
           <motion.button 
@@ -76,9 +83,22 @@ export const ExperienceGuideModal: React.FC<ExperienceGuideModalProps> = ({
             }`}
           >
             教务网公开通知
-            {activeTab === 'notices' && <NoticesPanel />}
+            {activeTab === 'notices' && (
+              <motion.div
+                layoutId="guideTabLine"
+                className="absolute bottom-0 left-0 right-0 h-0.5 bg-indigo-600 rounded-full"
+              />
+            )}
+          </button>
 
-          {activeTab === 'history' && (
+          <button
+            onClick={() => setActiveTab('history')}
+            className={`pb-2.5 text-xs sm:text-sm font-semibold transition-colors relative cursor-pointer ${
+              activeTab === 'history' ? 'text-indigo-600' : 'text-gray-500 hover:text-gray-800'
+            }`}
+          >
+            历史数据迁移说明
+            {activeTab === 'history' && (
               <motion.div 
                 layoutId="guideTabLine"
                 className="absolute bottom-0 left-0 right-0 h-0.5 bg-indigo-600 rounded-full" 
@@ -148,41 +168,7 @@ export const ExperienceGuideModal: React.FC<ExperienceGuideModalProps> = ({
             </div>
           )}
 
-          {activeTab === 'notices' && (
-            <div className="space-y-3">
-              <div className="p-3 bg-emerald-50 rounded-2xl border border-emerald-200 text-xs text-emerald-800">
-                教务网公开资讯同步，供同学们及时获悉选课与退改选节点（永久免费查阅）
-              </div>
-
-              <motion.div 
-                whileHover={{ y: -2 }}
-                whileTap={{ scale: 0.98 }}
-                className="p-3.5 bg-gray-50/80 hover:bg-gray-100/80 rounded-2xl border border-gray-100 space-y-1 transition-all cursor-pointer"
-              >
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-gray-800">2024-2025学年第二学期学生正选与退选通知</span>
-                  <span className="text-3xs text-gray-400">今天</span>
-                </div>
-                <p className="text-xs text-gray-600">
-                  正选时间：周三 10:00 至 周五 17:00，请同学们合理参考教师评价与开课时间安排。
-                </p>
-              </motion.div>
-
-              <motion.div 
-                whileHover={{ y: -2 }}
-                whileTap={{ scale: 0.98 }}
-                className="p-3.5 bg-gray-50/80 hover:bg-gray-100/80 rounded-2xl border border-gray-100 space-y-1 transition-all cursor-pointer"
-              >
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-gray-800">公共基础课（高等数学/大学物理）免修免试申请公告</span>
-                  <span className="text-3xs text-gray-400">3天前</span>
-                </div>
-                <p className="text-xs text-gray-600">
-                  满足全国数理竞赛省一及以上获奖同学，可于教务处主页提交免修免试申请。
-                </p>
-              </motion.div>
-            </div>
-          )}
+          {activeTab === 'notices' && <NoticesPanel />}
 
           {activeTab === 'history' && (
             <div className="space-y-3 text-xs text-gray-700 leading-relaxed">

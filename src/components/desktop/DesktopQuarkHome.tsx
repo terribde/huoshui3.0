@@ -1,14 +1,12 @@
 import { formatRating } from '../../lib/ratings';
 import React, { useState } from 'react';
+import { SiteNoticeBanner } from '../AgentNoticeModal';
 import { Teacher } from '../../types';
 import { 
   Search, 
-  Sparkles, 
-  Volume2, 
+  Sparkles,
   Sliders, 
-  Bot, 
   PenLine, 
-  LayoutGrid, 
   FileText, 
   GraduationCap, 
   Coins, 
@@ -22,6 +20,7 @@ import {
 } from 'lucide-react';
 
 interface DesktopQuarkHomeProps {
+  onOpenNotice?: () => void;
   currentUser?: any | null;
   onOpenAuth?: (mode?: 'login' | 'register') => void;
   teachers: Teacher[];
@@ -29,15 +28,15 @@ interface DesktopQuarkHomeProps {
   userPoints: number;
   onOpenSearch: (query?: string) => void;
   onOpenRecommend: (course?: string) => void;
-  onOpenAiChat: (initialPrompt?: string) => void;
+  onOpenAiChat: (button: HTMLButtonElement, initialPrompt?: string) => void;
   onOpenReview: (teacher?: Teacher) => void;
   onOpenPoints: () => void;
-  onOpenCollegeList: () => void;
   onOpenExperienceModal: (tab?: 'guides' | 'notices' | 'history') => void;
   onSelectTeacher: (teacher: Teacher) => void;
 }
 
 export const DesktopQuarkHome: React.FC<DesktopQuarkHomeProps> = ({
+  onOpenNotice,
   currentUser,
   onOpenAuth,
   teachers,
@@ -48,34 +47,17 @@ export const DesktopQuarkHome: React.FC<DesktopQuarkHomeProps> = ({
   onOpenAiChat,
   onOpenReview,
   onOpenPoints,
-  onOpenCollegeList,
   onOpenExperienceModal,
   onSelectTeacher,
 }) => {
   const [query, setQuery] = useState('');
-  const [searchMode, setSearchMode] = useState<'ai' | 'search'>('search');
   const isLoggedIn = Boolean(currentUser);
 
-  const handleInputSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleInputSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
     if (!query.trim()) return;
-
-    if (searchMode === 'ai') {
-      onOpenAiChat(query.trim());
-    } else {
-      onOpenSearch(query.trim());
-    }
+    onOpenSearch(query.trim());
     setQuery('');
-  };
-
-  const handleQuickPromptClick = (prompt: string, mode: 'ai' | 'recommend' | 'search') => {
-    if (mode === 'ai') {
-      onOpenAiChat(prompt);
-    } else if (mode === 'recommend') {
-      onOpenRecommend(prompt);
-    } else {
-      onOpenSearch(prompt);
-    }
   };
 
   const featuredTeachers = teachers.slice(0, 5);
@@ -101,115 +83,57 @@ export const DesktopQuarkHome: React.FC<DesktopQuarkHomeProps> = ({
           </span>
         </div>
         <p className="text-sm text-gray-500 mt-2 tracking-wide text-center">
-          西南交通大学专属教师评价 · 校园智能助手 · 六维打分 · 选课偏好推荐
+          交大校园智能助手 · 六维打分 · 选课偏好推荐
         </p>
       </div>
 
       {/* 3. Center Search Card (Desktop Quark Input) */}
+      {onOpenNotice && <div className="w-full max-w-3xl mb-4"><SiteNoticeBanner onOpen={onOpenNotice} /></div>}
+
       <div className="w-full max-w-3xl bg-white rounded-3xl border border-gray-200/80 shadow-[0_8px_30px_rgb(0,0,0,0.06)] p-5 mb-8 transition-all hover:shadow-[0_10px_35px_rgb(0,0,0,0.09)]">
-        <form onSubmit={handleInputSubmit} className="space-y-3.5">
-          <div className="relative">
-            <input
-              id="desktop-search-input"
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={
-                searchMode === 'search'
-                  ? '输入教师姓名、学院或课程名称搜索老师（如：高数、李老师）'
-                  : '把问题和任务告诉我（如：高数哪个老师给分松？求不点名且干货多的老师）'
-              }
-              className="w-full px-2 py-1.5 text-base text-gray-900 placeholder:text-gray-400 focus:outline-hidden bg-transparent"
-            />
-          </div>
-
-          <div className="flex items-center justify-between pt-2 border-t border-gray-100/80">
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setSearchMode('search')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all ${
-                  searchMode === 'search'
-                    ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                }`}
-              >
-                <Search className="w-3.5 h-3.5" />
-                搜老师 (免费)
-              </button>
-              <button
-                type="button"
-                onClick={() => setSearchMode('ai')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all ${
-                  searchMode === 'ai'
-                    ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                }`}
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                AI 问答
-              </button>
-            </div>
-
-            <div className="flex items-center gap-2 text-gray-400">
-              <button
-                type="button"
-                onClick={() => onOpenRecommend()}
-                title="智能选课推荐"
-                className="p-2 rounded-xl hover:bg-gray-100 hover:text-gray-700 transition-colors"
-              >
-                <Sliders className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => onOpenAiChat('有哪些平时很少点名、给分还好的神仙老师？')}
-                title="快捷提问"
-                className="p-2 rounded-xl hover:bg-gray-100 hover:text-gray-700 transition-colors"
-              >
-                <Volume2 className="w-4 h-4" />
-              </button>
-              <button
-                type="submit"
-                className="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs flex items-center gap-1.5 transition-colors shadow-xs"
-              >
-                <Search className="w-3.5 h-3.5" />
-                <span>搜索</span>
-              </button>
-            </div>
+        <form onSubmit={handleInputSubmit} className="flex items-center gap-2">
+          <input
+            id="desktop-search-input"
+            type="text"
+            value={query}
+            onChange={event => setQuery(event.target.value)}
+            aria-label="搜索教师或课程"
+            placeholder="输入教师姓名、学院或课程名称（如高数、李老师）"
+            className="min-w-0 flex-1 px-2 py-1.5 text-base text-gray-900 placeholder:text-gray-400 focus:outline-hidden bg-transparent"
+          />
+          <div className="flex shrink-0 items-center gap-2 text-gray-500">
+            <button type="button" onClick={() => onOpenRecommend()} title="智能选课推荐" className="p-2 rounded-xl hover:bg-gray-100 hover:text-gray-700 transition-colors">
+              <Sliders className="size-4" />
+            </button>
+            <button type="button" onClick={event => onOpenAiChat(event.currentTarget, query)} className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-indigo-50 px-3 text-xs font-semibold text-indigo-700 hover:bg-indigo-100">
+              <Sparkles className="size-4" aria-hidden="true" />问 AI
+            </button>
+            <button type="submit" className="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs flex items-center gap-1.5 transition-colors shadow-xs">
+              <Search className="w-3.5 h-3.5" />
+              <span>搜索</span>
+            </button>
           </div>
         </form>
 
         <div className="flex flex-wrap gap-2 pt-3 mt-2 border-t border-gray-50">
-          <span className="text-2xs text-gray-400 flex items-center py-1">热门热搜：</span>
+          <span className="text-2xs text-gray-500 flex items-center py-1">热门搜索</span>
           <button
-            onClick={() => handleQuickPromptClick('高等数学哪位老师给分松？', 'ai')}
-            className="text-xs px-3 py-1 bg-gray-50 hover:bg-indigo-50 hover:text-indigo-600 text-gray-600 rounded-full transition-colors"
-          >
-            高数哪位老师给分松？
-          </button>
-          <button
-            onClick={() => handleQuickPromptClick('高等数学 (I)', 'recommend')}
+            onClick={() => onOpenRecommend('高等数学 (I)')}
             className="text-xs px-3 py-1 bg-gray-50 hover:bg-indigo-50 hover:text-indigo-600 text-gray-600 rounded-full transition-colors"
           >
             高数偏好推荐
           </button>
           <button
-            onClick={() => handleQuickPromptClick('不点名', 'search')}
+            onClick={() => onOpenSearch('不点名')}
             className="text-xs px-3 py-1 bg-gray-50 hover:bg-indigo-50 hover:text-indigo-600 text-gray-600 rounded-full transition-colors"
           >
             从不点名神仙老师
           </button>
-          <button
-            onClick={() => handleQuickPromptClick('计算机学院讲课最好的老师是谁？', 'ai')}
-            className="text-xs px-3 py-1 bg-gray-50 hover:bg-indigo-50 hover:text-indigo-600 text-gray-600 rounded-full transition-colors"
-          >
-            计算机院讲课口碑
-          </button>
         </div>
       </div>
 
-      {/* 4. Row 1: 5 Core Feature Cards (Desktop 5-Column Grid) */}
-      <div className="w-full grid grid-cols-5 gap-3.5 mb-4">
+      {/* 4. Core Feature Cards */}
+      <div className="w-full grid grid-cols-3 gap-3.5 mb-4">
         {/* 1. 找老师 */}
         <button
           onClick={() => onOpenSearch()}
@@ -238,21 +162,7 @@ export const DesktopQuarkHome: React.FC<DesktopQuarkHomeProps> = ({
           </div>
         </button>
 
-        {/* 3. AI 问答 */}
-        <button
-          onClick={() => onOpenAiChat()}
-          className="flex items-center gap-3 p-3.5 bg-white rounded-2xl border border-gray-100 hover:border-indigo-200 hover:shadow-xs active:scale-98 transition-all group text-left"
-        >
-          <div className="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-700 flex items-center justify-center shrink-0 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
-            <Bot className="w-5 h-5 stroke-[1.8]" />
-          </div>
-          <div>
-            <span className="text-sm font-bold text-gray-800 group-hover:text-indigo-600 block">AI 问答</span>
-            <span className="text-2xs text-gray-400 mt-0.5 block">RAG 校园大模型</span>
-          </div>
-        </button>
-
-        {/* 4. 写评价 */}
+        {/* 3. 写评价 */}
         <button
           onClick={() => onOpenReview()}
           className="flex items-center gap-3 p-3.5 bg-white rounded-2xl border border-gray-100 hover:border-emerald-200 hover:shadow-xs active:scale-98 transition-all group text-left"
@@ -263,20 +173,6 @@ export const DesktopQuarkHome: React.FC<DesktopQuarkHomeProps> = ({
           <div>
             <span className="text-sm font-bold text-gray-800 group-hover:text-emerald-600 block">写评价</span>
             <span className="text-2xs text-gray-400 mt-0.5 block">打分赚 +20 积分</span>
-          </div>
-        </button>
-
-        {/* 5. 院系库 */}
-        <button
-          onClick={onOpenCollegeList}
-          className="flex items-center gap-3 p-3.5 bg-white rounded-2xl border border-gray-100 hover:border-purple-200 hover:shadow-xs active:scale-98 transition-all group text-left"
-        >
-          <div className="w-11 h-11 rounded-2xl bg-purple-50 text-purple-700 flex items-center justify-center shrink-0 group-hover:bg-purple-600 group-hover:text-white transition-colors">
-            <LayoutGrid className="w-5 h-5 stroke-[1.8]" />
-          </div>
-          <div>
-            <span className="text-sm font-bold text-gray-800 group-hover:text-purple-600 block">院系库</span>
-            <span className="text-2xs text-gray-400 mt-0.5 block">全校11大院系</span>
           </div>
         </button>
       </div>
@@ -432,36 +328,6 @@ export const DesktopQuarkHome: React.FC<DesktopQuarkHomeProps> = ({
                   <span>{c.name}</span>
                   <span className="text-3xs text-gray-400">{c.tag}</span>
                 </button>
-              ))}
-            </div>
-          </div>
-
-          {/* AI Assistant Quick Questions */}
-          <div className="bg-gradient-to-br from-indigo-50/70 to-purple-50/50 p-5 rounded-3xl border border-indigo-100/80 shadow-2xs space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Bot className="w-4 h-4 text-indigo-600" />
-                <h4 className="text-sm font-bold text-gray-900">AI 选课顾问速问</h4>
-              </div>
-              <span className="text-3xs px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-semibold">
-                2积分 / 次
-              </span>
-            </div>
-            <div className="space-y-2">
-              {[
-                '哪位高等数学老师从不随机点名？',
-                '大一想保研刷90+绩点，物理课怎么选？',
-                '计算机学院数据结构哪位老师讲得最好？',
-                '土木力学课陈宇宏老师给分风格怎么样？'
-              ].map((q, idx) => (
-                <div
-                  key={idx}
-                  onClick={() => onOpenAiChat(q)}
-                  className="p-2.5 bg-white/90 hover:bg-white rounded-xl border border-indigo-100/60 hover:border-indigo-300 text-xs text-gray-700 cursor-pointer transition-all flex items-center justify-between group"
-                >
-                  <span className="line-clamp-1">{q}</span>
-                  <ChevronRight className="w-3.5 h-3.5 text-gray-400 group-hover:text-indigo-600 shrink-0" />
-                </div>
               ))}
             </div>
           </div>

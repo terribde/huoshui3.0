@@ -11,9 +11,10 @@ import { isSupabaseConfigured } from './lib/supabase';
 
 // Mobile Dedicated Views (Clean, pure Quark layout matching reference image)
 import { MobileQuarkHome } from './components/mobile/MobileQuarkHome';
+import { MobileSearchHub } from './components/mobile/MobileSearchHub';
+import { MobileHotTeachers } from './components/mobile/MobileHotTeachers';
 import { MobileUserProfile } from './components/mobile/MobileUserProfile';
 import { MobileTeacherSearch } from './components/mobile/MobileTeacherSearch';
-import { MobileServicesView } from './components/mobile/MobileServicesView';
 import { BottomNav, NavTab } from './components/BottomNav';
 
 // Desktop Dedicated Views (Spacious 2-column wide screen layout)
@@ -23,15 +24,14 @@ import { DesktopTeacherSearch } from './components/desktop/DesktopTeacherSearch'
 
 // Shared Functional Components
 import { CourseRecommend } from './components/CourseRecommend';
+import { AgentNoticeModal } from './components/AgentNoticeModal';
 import { clearPagedQueryCache } from './hooks/usePagedQuery';
 
-// Modals are only mounted when the user opens them, so load them on demand
-// instead of shipping every dialog in the entry bundle.
+// Keep the startup announcement available immediately; load other dialogs on demand.
 const TeacherDetailModal = lazy(() => import('./components/TeacherDetailModal').then(m => ({ default: m.TeacherDetailModal })));
-const AgentNoticeModal = lazy(() => import('./components/AgentNoticeModal').then(m => ({ default: m.AgentNoticeModal })));
+const AiAssistantPage = lazy(() => import('./components/AiAssistantPage').then(m => ({ default: m.AiAssistantPage })));
 const ReviewModal = lazy(() => import('./components/ReviewModal').then(m => ({ default: m.ReviewModal })));
 const UserPointsModal = lazy(() => import('./components/UserPointsModal').then(m => ({ default: m.UserPointsModal })));
-const CollegeListModal = lazy(() => import('./components/CollegeListModal').then(m => ({ default: m.CollegeListModal })));
 const ExperienceGuideModal = lazy(() => import('./components/ExperienceGuideModal').then(m => ({ default: m.ExperienceGuideModal })));
 const AuthModal = lazy(() => import('./components/AuthModal').then(m => ({ default: m.AuthModal })));
 const AdminAuditModal = lazy(() => import('./components/AdminAuditModal').then(m => ({ default: m.AdminAuditModal })));
@@ -57,9 +57,13 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
+const isAiPath = () => /^\/ai\/?$/.test(window.location.pathname);
+
 export default function App() {
   // Current logged in user via Supabase Auth
   const [currentUser, setCurrentUser] = useState<any | null>(null);
+  const [authReady, setAuthReady] = useState(!isSupabaseConfigured);
+  const [aiLoginRevision, setAiLoginRevision] = useState(0);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState<boolean>(false);
   const [authModalMode, setAuthModalMode] = useState<'login' | 'register'>('login');
 
@@ -96,21 +100,91 @@ export default function App() {
 
   // Navigation tab
   const [currentTab, setCurrentTab] = useState<NavTab>('home');
-  const [initialTeacherSearch, setInitialTeacherSearch] = useState<string>('');
+  const [initialTeacherSearch, setInitialTeacherSearch] = useState('');
+  const [isAiPage, setIsAiPage] = useState(isAiPath);
+  const [hasOpenedAi, setHasOpenedAi] = useState(isAiPath);
+  const [aiExpansion, setAiExpansion] = useState<React.CSSProperties | null>(null);
+  const showAiContent = isAiPage && !aiExpansion;
+  const [aiPrompt, setAiPrompt] = useState<{ text: string } | null>(null);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const [hotTeachersOpen, setHotTeachersOpen] = useState(false);
 
   // Modals state
+  const [isSiteNoticeOpen, setIsSiteNoticeOpen] = useState(() => !isAiPath());
   const [selectedTeacher, setSelectedTeacher] = useState<Teacher | null>(null);
-  const [isAiModalOpen, setIsAiModalOpen] = useState<boolean>(false);
-  const [aiInitialPrompt, setAiInitialPrompt] = useState<string>('');
+  const openTeacher = (teacher: Teacher) => setSelectedTeacher(teacher);
+
+  const openAiPage = (button: HTMLButtonElement, prompt?: string) => {
+    if (isAiPath()) return;
+    if (prompt?.trim()) setAiPrompt({ text: prompt.trim() });
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const rect = button.getBoundingClientRect();
+      const style = getComputedStyle(button);
+      const radius = Math.min(parseFloat(style.borderTopLeftRadius), rect.height / 2, rect.width / 2);
+      setAiExpansion({
+        '--ai-origin': `inset(${rect.top}px calc(100% - ${rect.right}px) calc(100% - ${rect.bottom}px) ${rect.left}px round ${radius}px)`,
+        '--ai-origin-color': style.backgroundColor,
+      } as React.CSSProperties);
+    }
+    window.history.replaceState({ ...window.history.state, mainTab: currentTab, mobileSearchOpen, hotTeachersOpen }, '');
+    window.history.pushState({ fromMain: true }, '', '/ai');
+    setHasOpenedAi(true);
+    setIsAiPage(true);
+    setIsSiteNoticeOpen(false);
+  };
+
+  const closeAiPage = () => {
+    if (window.history.state?.fromMain) {
+      window.history.back();
+      return;
+    }
+    window.history.replaceState(null, '', '/');
+    setAiExpansion(null);
+    setIsAiPage(false);
+    setMobileSearchOpen(false);
+    setHotTeachersOpen(false);
+    setCurrentTab('home');
+  };
+
+  const openTab = (tab: NavTab) => {
+    setMobileSearchOpen(false);
+    setHotTeachersOpen(false);
+    setCurrentTab(tab);
+  };
+
+  useEffect(() => {
+    const restorePage = (event: PopStateEvent) => {
+      const showAi = isAiPath();
+      setAiExpansion(null);
+      setIsAiPage(showAi);
+      setIsSiteNoticeOpen(false);
+      setIsAuthModalOpen(false);
+      if (showAi) {
+        setHasOpenedAi(true);
+      } else {
+        const state = event.state as { mainTab?: NavTab; mobileSearchOpen?: boolean; hotTeachersOpen?: boolean } | null;
+        setCurrentTab(state?.mainTab ?? 'home');
+        setMobileSearchOpen(state?.mobileSearchOpen ?? false);
+        setHotTeachersOpen(state?.hotTeachersOpen ?? false);
+      }
+    };
+    window.addEventListener('popstate', restorePage);
+    return () => window.removeEventListener('popstate', restorePage);
+  }, []);
+
+  useEffect(() => {
+    document.title = isAiPage ? 'AI 助手 · 交大活水' : '交大活水';
+  }, [isAiPage]);
+
   const [isReviewModalOpen, setIsReviewModalOpen] = useState<boolean>(false);
   const [reviewTargetTeacher, setReviewTargetTeacher] = useState<Teacher | null>(null);
   const [isPointsModalOpen, setIsPointsModalOpen] = useState<boolean>(false);
-  const [isCollegesModalOpen, setIsCollegesModalOpen] = useState<boolean>(false);
   const [colleges, setColleges] = useState<Array<{ id: string; name: string; code?: string }>>([]);
   const [isExperienceModalOpen, setIsExperienceModalOpen] = useState<boolean>(false);
   const [experienceTab, setExperienceTab] = useState<'guides' | 'notices' | 'history'>('guides');
   const [isAdminAuditModalOpen, setIsAdminAuditModalOpen] = useState<boolean>(false);
   const [isUserAdmin, setIsUserAdmin] = useState<boolean>(false);
+  const [adminCheckError, setAdminCheckError] = useState('');
   const [reviewRevision, setReviewRevision] = useState(0);
   const [pendingReviewCount, setPendingReviewCount] = useState(0);
   useEffect(() => {
@@ -168,11 +242,17 @@ export default function App() {
 
   const currentUserIdRef = useRef<string | null>(null);
   const pointsRequestRef = useRef(0);
+  const pointsLoadRef = useRef<{ userId: string; rerun: boolean; promise: Promise<void> } | null>(null);
   const applyCurrentUser = useCallback((user: any | null) => {
     const nextId = user?.id || null;
     if (currentUserIdRef.current !== nextId) {
+      if (currentUserIdRef.current) setAiPrompt(null);
       currentUserIdRef.current = nextId;
+      setIsUserAdmin(false);
+      setAdminCheckError('');
+      setIsAdminAuditModalOpen(false);
       pointsRequestRef.current++;
+      pointsLoadRef.current = null;
       setUserPoints(0);
       setTransactions([]);
       setHasCheckedInToday(false);
@@ -180,28 +260,44 @@ export default function App() {
     setCurrentUser(user);
   }, []);
 
-  const loadUserPointsData = useCallback(async (userId: string) => {
-    const request = ++pointsRequestRef.current;
-    setIsCheckinStatusLoading(true);
-    try {
-      const pointData = await supabaseService.getUserPoints(userId);
-      if (pointData && request === pointsRequestRef.current && currentUserIdRef.current === userId) {
-        setUserPoints(pointData.points);
-        setTransactions(pointData.transactions);
-        if (typeof pointData.hasCheckedInToday === 'boolean') {
-          setHasCheckedInToday(pointData.hasCheckedInToday);
-        }
-      }
-    } catch (err) {
-      if (request === pointsRequestRef.current && currentUserIdRef.current === userId) {
-        setUserPoints(0);
-        setTransactions([]);
-        setHasCheckedInToday(false);
-      }
-      console.warn('Failed to load user points data:', err);
-    } finally {
-      if (request === pointsRequestRef.current) setIsCheckinStatusLoading(false);
+  const loadUserPointsData = useCallback((userId: string, force = true): Promise<void> => {
+    const pending = pointsLoadRef.current;
+    if (pending?.userId === userId) {
+      // A completed mutation needs a new read after any older request finishes.
+      if (force) pending.rerun = true;
+      return pending.promise;
     }
+    const entry = { userId, rerun: false, promise: Promise.resolve() };
+    pointsLoadRef.current = entry;
+    entry.promise = (async () => {
+      do {
+        entry.rerun = false;
+        const request = ++pointsRequestRef.current;
+        setIsCheckinStatusLoading(true);
+        try {
+          const pointData = await supabaseService.getUserPoints(userId);
+          if (pointData && !entry.rerun && request === pointsRequestRef.current && currentUserIdRef.current === userId) {
+            setUserPoints(pointData.points);
+            setTransactions(pointData.transactions);
+            if (typeof pointData.hasCheckedInToday === 'boolean') {
+              setHasCheckedInToday(pointData.hasCheckedInToday);
+            }
+          }
+        } catch (err) {
+          if (request === pointsRequestRef.current && currentUserIdRef.current === userId) {
+            setUserPoints(0);
+            setTransactions([]);
+            setHasCheckedInToday(false);
+          }
+          console.warn('Failed to load user points data:', err);
+        } finally {
+          if (request === pointsRequestRef.current && !entry.rerun) setIsCheckinStatusLoading(false);
+        }
+      } while (entry.rerun && pointsLoadRef.current === entry && currentUserIdRef.current === userId);
+    })().finally(() => {
+      if (pointsLoadRef.current === entry) pointsLoadRef.current = null;
+    });
+    return entry.promise;
   }, []);
 
   // Refresh reviews from Supabase & local cache (remote status always takes precedence)
@@ -254,15 +350,7 @@ export default function App() {
 
     if (!isSupabaseConfigured) return;
 
-    // Only authoritative balances are displayed after session restoration.
-    supabaseService.getCurrentUser().then((user) => {
-      if (user) {
-        applyCurrentUser(user);
-        loadUserPointsData(user.id);
-      }
-    });
-
-    // Subscribe to auth state changes
+    // INITIAL_SESSION restores identity; avoid a second getUser + points load.
     const { data: authListener } = supabaseService.onAuthStateChange((event, session) => {
       const user = session?.user || null;
       if (event === 'SIGNED_OUT') {
@@ -271,28 +359,33 @@ export default function App() {
         setTransactions([]);
         setHasCheckedInToday(false);
       } else if (user) {
+        const identityChanged = currentUserIdRef.current !== user.id;
         applyCurrentUser(user);
         // Leave the Supabase auth callback before starting another auth request.
         setTimeout(() => {
-          if (currentUserIdRef.current === user.id) loadUserPointsData(user.id);
+          if (currentUserIdRef.current === user.id && (identityChanged || event === 'INITIAL_SESSION')) {
+            loadUserPointsData(user.id, false);
+          }
         }, 0);
       }
+      setAuthReady(true);
     });
 
     // Subscribe to real-time reviews changes (e.g. admin approval from another device)
     const reviewsSub = supabaseService.subscribeToReviews(() => {
       handleRefreshReviews();
-      supabaseService.getCurrentUser().then((u) => {
-        if (u) loadUserPointsData(u.id);
-      });
+      const userId = currentUserIdRef.current;
+      if (userId) loadUserPointsData(userId);
     });
 
     // Window focus and visibility listeners for auto background sync
+    let lastActiveSync = 0;
     const handleSyncOnActive = () => {
+      if (document.visibilityState !== 'visible' || Date.now() - lastActiveSync < 1000) return;
+      lastActiveSync = Date.now();
       handleRefreshReviews();
-      supabaseService.getCurrentUser().then((u) => {
-        if (u) loadUserPointsData(u.id);
-      });
+      const userId = currentUserIdRef.current;
+      if (userId) loadUserPointsData(userId, false);
     };
 
     window.addEventListener('focus', handleSyncOnActive);
@@ -316,32 +409,34 @@ export default function App() {
     if (currentTab === 'profile') {
       handleRefreshReviews();
       if (currentUser) {
-        loadUserPointsData(currentUser.id);
+        loadUserPointsData(currentUser.id, false);
       }
     }
-  }, [currentTab, currentUser, handleRefreshReviews, loadUserPointsData]);
+  }, [currentTab, currentUser?.id, handleRefreshReviews, loadUserPointsData]);
 
-  // Verify administrator privilege whenever currentUser changes
+  // Recheck on identity/profile entry changes, not every token refresh. A new
+  // user object for the same session must not unmount an open audit dialog.
   useEffect(() => {
     let isMounted = true;
+    setAdminCheckError('');
     if (!currentUser || !currentUser.email) {
       setIsUserAdmin(false);
       setIsAdminAuditModalOpen(false);
       return;
     }
 
-    setIsUserAdmin(false);
     supabaseService.checkIsAdmin().then((res) => {
       if (isMounted) {
         setIsUserAdmin(res.isAdmin);
-        if (!res.isAdmin) setIsAdminAuditModalOpen(false);
+        setAdminCheckError(res.error || '');
+        if (!res.isAdmin && !res.error) setIsAdminAuditModalOpen(false);
       }
     });
 
     return () => {
       isMounted = false;
     };
-  }, [currentUser]);
+  }, [currentUser?.id, currentUser?.email, currentTab]);
 
   const handleOpenAuth = (mode: 'login' | 'register' = 'login') => {
     setAuthModalMode(mode);
@@ -553,14 +648,26 @@ export default function App() {
   };
 
   // Delete review handler
-  const handleDeleteReview = async (reviewId: string) => {
-    const success = await supabaseService.deleteReview(reviewId);
-    if (!success) {
-      alert('删除失败，请刷新后重试');
+  const handleDeleteReview = async (reviewId: string, relatedTeacherId?: string) => {
+    const teacherId = relatedTeacherId || reviews.find(r => r.id === reviewId)?.teacherId;
+    const result = await supabaseService.deleteReview(reviewId);
+    if (!result.success) {
+      alert(`删除失败：${result.message || '请刷新后核实'}`);
       return;
     }
     setReviews((prev) => prev.filter((r) => r.id !== reviewId));
+    clearPagedQueryCache();
     handleRefreshReviews();
+    loadFeaturedTeachers();
+    if (teacherId) {
+      try {
+        const teacher = await supabaseService.getTeacherById(teacherId);
+        if (teacher) {
+          rememberTeachers([teacher]);
+          setSelectedTeacher(current => current?.id === teacher.id ? teacher : current);
+        }
+      } catch (error) { console.warn('删除后教师统计刷新失败', error); }
+    }
   };
 
   // Like review
@@ -604,8 +711,16 @@ export default function App() {
       )
     : [];
 
+  const handleAiBalance = (balance: number) => {
+    if (currentUserIdRef.current !== currentUser?.id) return;
+    pointsRequestRef.current++;
+    setUserPoints(balance);
+    setIsCheckinStatusLoading(false);
+    if (currentUser?.id) void loadUserPointsData(currentUser.id);
+  };
+
   return (
-    <div className="min-h-screen bg-white sm:bg-slate-100/90 text-gray-900 flex flex-col items-center relative">
+    <div className={`${isAiPage ? 'min-h-dvh' : 'min-h-screen'} bg-white sm:bg-slate-100/90 text-gray-900 flex flex-col items-center relative`}>
       {/* Top Floating Toast Notification Banner */}
       <AnimatePresence>
         {appToast && (
@@ -645,10 +760,26 @@ export default function App() {
       {/* 1. MOBILE MODE: Pure, 100% faithful Quark mobile layout   */}
       {/* ========================================================= */}
       {viewMode === 'mobile' && (
-        <div className="w-full flex justify-center py-0 sm:py-4">
+        <div inert={isAiPage} className={showAiContent ? 'hidden' : 'w-full flex justify-center py-0 sm:py-4'}>
           <div className="w-full max-w-[430px] min-h-screen sm:min-h-[92vh] bg-white sm:rounded-3xl sm:shadow-[0_20px_60px_rgba(0,0,0,0.12)] sm:border sm:border-gray-200/80 relative overflow-x-hidden flex flex-col justify-between">
             
             {/* Mobile Tab Views with Smooth Fade Transition */}
+            {hotTeachersOpen ? (
+              <MobileHotTeachers
+                teachers={teachers}
+                onBack={() => setHotTeachersOpen(false)}
+                onSelectTeacher={openTeacher}
+              />
+            ) : mobileSearchOpen ? (
+              <MobileSearchHub
+                onBack={() => setMobileSearchOpen(false)}
+                teachers={teachers}
+                colleges={colleges}
+                initialSearch={initialTeacherSearch}
+                onSelectTeacher={openTeacher}
+                onOpenReview={(teacher) => handleOpenReview(teacher)}
+              />
+            ) : (
             <div className="flex-1 w-full relative overflow-x-hidden">
               <AnimatePresence mode="wait">
                 <motion.div
@@ -661,20 +792,17 @@ export default function App() {
                 >
                   {currentTab === 'home' && (
                     <MobileQuarkHome
+                      onOpenNotice={() => setIsSiteNoticeOpen(true)}
                       currentUser={currentUser}
                       onOpenAuth={handleOpenAuth}
                       userPoints={userPoints}
-                      onOpenSearch={(query) => {
-                        setInitialTeacherSearch(query || '');
-                        setCurrentTab('search');
+                      onOpenSearch={() => {
+                        setInitialTeacherSearch('');
+                        setMobileSearchOpen(true);
                       }}
-                      onOpenRecommend={() => {
-                        setCurrentTab('recommend');
-                      }}
-                      onOpenAiChat={(prompt) => {
-                        setAiInitialPrompt(prompt || '');
-                        setIsAiModalOpen(true);
-                      }}
+                      onOpenAi={openAiPage}
+                      onOpenHotTeachers={() => setHotTeachersOpen(true)}
+                      onOpenRecommend={() => setCurrentTab('recommend')}
                       onOpenPoints={() => {
                         if (!currentUser) {
                           handleOpenAuth('login');
@@ -683,6 +811,10 @@ export default function App() {
                         }
                       }}
                       onOpenReview={() => handleOpenReview()}
+                      onOpenExperienceModal={(tab) => {
+                        setExperienceTab(tab || 'guides');
+                        setIsExperienceModalOpen(true);
+                      }}
                     />
                   )}
 
@@ -691,40 +823,8 @@ export default function App() {
                       teachers={teachers}
                       colleges={colleges}
                       initialSearch={initialTeacherSearch}
-                      onSelectTeacher={(teacher) => setSelectedTeacher(teacher)}
+                      onSelectTeacher={openTeacher}
                       onOpenReview={(teacher) => handleOpenReview(teacher)}
-                    />
-                  )}
-
-                  {currentTab === 'services' && (
-                    <MobileServicesView
-                      teachers={teachers}
-                      userPoints={userPoints}
-                      onOpenSearch={(query) => {
-                        setInitialTeacherSearch(query || '');
-                        setCurrentTab('search');
-                      }}
-                      onOpenRecommend={() => {
-                        setCurrentTab('recommend');
-                      }}
-                      onOpenAiChat={(prompt) => {
-                        setAiInitialPrompt(prompt || '');
-                        setIsAiModalOpen(true);
-                      }}
-                      onOpenReview={(teacher) => handleOpenReview(teacher)}
-                      onOpenPoints={() => {
-                        if (!currentUser) {
-                          handleOpenAuth('login');
-                        } else {
-                          setIsPointsModalOpen(true);
-                        }
-                      }}
-                      onOpenCollegeList={() => setIsCollegesModalOpen(true)}
-                      onOpenExperienceModal={(tab) => {
-                        setExperienceTab(tab || 'guides');
-                        setIsExperienceModalOpen(true);
-                      }}
-                      onSelectTeacher={(teacher) => setSelectedTeacher(teacher)}
                     />
                   )}
 
@@ -733,9 +833,7 @@ export default function App() {
                       <CourseRecommend
                         teachers={teachers}
                         colleges={colleges}
-                        userPoints={userPoints}
-                        onSelectTeacher={(teacher) => setSelectedTeacher(teacher)}
-                        onDeductPoints={handleDeductPoints}
+                        onSelectTeacher={openTeacher}
                       />
                     </div>
                   )}
@@ -759,10 +857,11 @@ export default function App() {
                         }
                       }}
                       onOpenReview={() => handleOpenReview()}
-                      onSelectTeacher={(teacher) => setSelectedTeacher(teacher)}
+                      onSelectTeacher={openTeacher}
                       myReviews={myReviews}
                       teachers={teachers}
-                      onOpenAdminAudit={isUserAdmin ? () => setIsAdminAuditModalOpen(true) : undefined}
+                      onOpenAdminAudit={isUserAdmin || adminCheckError ? () => setIsAdminAuditModalOpen(true) : undefined}
+                      adminCheckError={adminCheckError}
                       onDeleteReview={handleDeleteReview}
                       onRefreshReviews={handleRefreshReviews}
                       isUserAdmin={isUserAdmin}
@@ -771,12 +870,12 @@ export default function App() {
                 </motion.div>
               </AnimatePresence>
             </div>
+            )}
 
             {/* Quark Mobile Bottom Navigation Dock */}
             <BottomNav
               currentTab={currentTab}
-              onTabChange={(tab) => setCurrentTab(tab)}
-              userPoints={userPoints}
+              onTabChange={openTab}
             />
           </div>
         </div>
@@ -786,13 +885,13 @@ export default function App() {
       {/* 2. DESKTOP MODE: Spacious, full-featured wide screen view */}
       {/* ========================================================= */}
       {viewMode === 'desktop' && (
-        <div className="w-full flex flex-col items-center">
+        <div inert={isAiPage} className={showAiContent ? 'hidden' : 'w-full flex flex-col items-center'}>
           {/* Desktop Navigation Header */}
           <header className="w-full bg-white/95 backdrop-blur-md border-b border-gray-200/80 sticky top-0 z-30 shadow-2xs">
-            <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+            <div className="max-w-6xl mx-auto px-3 lg:px-6 h-16 flex items-center justify-between gap-2">
               {/* Logo */}
               <div 
-                onClick={() => setCurrentTab('home')}
+                onClick={() => openTab('home')}
                 className="flex items-center gap-3 cursor-pointer select-none group"
               >
                 <div className="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-base shadow-xs shadow-indigo-200 group-hover:scale-105 transition-transform">
@@ -807,18 +906,18 @@ export default function App() {
                       Agent
                     </span>
                   </div>
-                  <p className="text-3xs text-gray-400 -mt-0.5">
+                  <p className="hidden lg:block text-3xs text-gray-400 -mt-0.5">
                     西南交通大学专属教师评价 · 校园智能助手
                   </p>
                 </div>
               </div>
 
               {/* Desktop Nav Items */}
-              <nav className="flex items-center gap-1.5 bg-gray-100/90 p-1.5 rounded-2xl border border-gray-200/60">
+              <nav aria-label="主导航" className="flex items-center gap-1.5 bg-gray-100/90 p-1.5 rounded-2xl border border-gray-200/60">
                 <motion.button
                   whileTap={{ scale: 0.94 }}
-                  onClick={() => setCurrentTab('home')}
-                  className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                  onClick={() => openTab('home')}
+                  className={`flex items-center gap-1.5 px-2.5 lg:px-4 py-2 rounded-xl text-xs font-bold transition-all ${
                     currentTab === 'home'
                       ? 'bg-white text-gray-950 shadow-xs'
                       : 'text-gray-600 hover:text-gray-950 hover:bg-white/50'
@@ -830,8 +929,8 @@ export default function App() {
 
                 <motion.button
                   whileTap={{ scale: 0.94 }}
-                  onClick={() => setCurrentTab('search')}
-                  className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                  onClick={() => openTab('search')}
+                  className={`flex items-center gap-1.5 px-2.5 lg:px-4 py-2 rounded-xl text-xs font-bold transition-all ${
                     currentTab === 'search'
                       ? 'bg-white text-gray-950 shadow-xs'
                       : 'text-gray-600 hover:text-gray-950 hover:bg-white/50'
@@ -843,8 +942,8 @@ export default function App() {
 
                 <motion.button
                   whileTap={{ scale: 0.94 }}
-                  onClick={() => setCurrentTab('recommend')}
-                  className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                  onClick={() => openTab('recommend')}
+                  className={`flex items-center gap-1.5 px-2.5 lg:px-4 py-2 rounded-xl text-xs font-bold transition-all ${
                     currentTab === 'recommend'
                       ? 'bg-white text-gray-950 shadow-xs'
                       : 'text-gray-600 hover:text-gray-950 hover:bg-white/50'
@@ -856,8 +955,8 @@ export default function App() {
 
                 <motion.button
                   whileTap={{ scale: 0.94 }}
-                  onClick={() => setCurrentTab('profile')}
-                  className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all relative ${
+                  onClick={() => openTab('profile')}
+                  className={`flex items-center gap-1.5 px-2.5 lg:px-4 py-2 rounded-xl text-xs font-bold transition-all relative ${
                     currentTab === 'profile'
                       ? 'bg-white text-gray-950 shadow-xs'
                       : 'text-gray-600 hover:text-gray-950 hover:bg-white/50'
@@ -884,14 +983,14 @@ export default function App() {
 
                     <div className="flex items-center gap-2 pl-1 border-l border-gray-200">
                       <div 
-                        onClick={() => setCurrentTab('profile')}
+                        onClick={() => openTab('profile')}
                         className="flex items-center gap-1.5 cursor-pointer p-1 rounded-xl hover:bg-gray-100 transition-colors"
                         title="查看个人中心"
                       >
                         <div className="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-xs shadow-2xs">
                           {(currentUser.user_metadata?.nickname || '交').slice(0, 1)}
                         </div>
-                        <span className="text-xs font-bold text-gray-800 max-w-[80px] truncate">
+                        <span className="hidden lg:block text-xs font-bold text-gray-800 max-w-[80px] truncate">
                           {currentUser.user_metadata?.nickname || '学子'}
                         </span>
                       </div>
@@ -918,19 +1017,10 @@ export default function App() {
                       className="flex items-center gap-1 px-3 py-1.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-all shadow-2xs"
                     >
                       <Sparkles className="w-3.5 h-3.5" />
-                      <span>注册 (+100积分)</span>
+                      <span>注册 (+50积分)</span>
                     </button>
                   </div>
                 )}
-
-                <motion.button
-                  whileTap={{ scale: 0.93 }}
-                  onClick={() => setIsAiModalOpen(true)}
-                  className="flex items-center gap-1 px-3 py-1.5 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-100 text-xs font-semibold transition-all shadow-2xs"
-                >
-                  <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
-                  <span>AI 智能问答</span>
-                </motion.button>
 
                 {/* Admin Audit Quick Switch - Only visible when an administrator is logged in */}
                 {isUserAdmin && (
@@ -965,6 +1055,7 @@ export default function App() {
               >
                 {currentTab === 'home' && (
                   <DesktopQuarkHome
+                    onOpenNotice={() => setIsSiteNoticeOpen(true)}
                     teacherTotal={teacherTotal}
                     currentUser={currentUser}
                     onOpenAuth={handleOpenAuth}
@@ -977,10 +1068,7 @@ export default function App() {
                     onOpenRecommend={() => {
                       setCurrentTab('recommend');
                     }}
-                    onOpenAiChat={(prompt) => {
-                      setAiInitialPrompt(prompt || '');
-                      setIsAiModalOpen(true);
-                    }}
+                    onOpenAiChat={openAiPage}
                     onOpenReview={(teacher) => handleOpenReview(teacher)}
                     onOpenPoints={() => {
                       if (!currentUser) {
@@ -989,12 +1077,11 @@ export default function App() {
                         setIsPointsModalOpen(true);
                       }
                     }}
-                    onOpenCollegeList={() => setIsCollegesModalOpen(true)}
                     onOpenExperienceModal={(tab) => {
                       setExperienceTab(tab || 'guides');
                       setIsExperienceModalOpen(true);
                     }}
-                    onSelectTeacher={(teacher) => setSelectedTeacher(teacher)}
+                    onSelectTeacher={openTeacher}
                   />
                 )}
 
@@ -1004,7 +1091,7 @@ export default function App() {
                       teachers={teachers}
                       colleges={colleges}
                       initialSearch={initialTeacherSearch}
-                      onSelectTeacher={(teacher) => setSelectedTeacher(teacher)}
+                      onSelectTeacher={openTeacher}
                       onOpenReview={(teacher) => handleOpenReview(teacher)}
                     />
                   </div>
@@ -1015,9 +1102,7 @@ export default function App() {
                     <CourseRecommend
                       teachers={teachers}
                       colleges={colleges}
-                      userPoints={userPoints}
-                      onSelectTeacher={(teacher) => setSelectedTeacher(teacher)}
-                      onDeductPoints={handleDeductPoints}
+                      onSelectTeacher={openTeacher}
                     />
                   </div>
                 )}
@@ -1041,10 +1126,11 @@ export default function App() {
                       }
                     }}
                     onOpenReview={() => handleOpenReview()}
-                    onSelectTeacher={(teacher) => setSelectedTeacher(teacher)}
+                    onSelectTeacher={openTeacher}
                     myReviews={myReviews}
                     teachers={teachers}
-                    onOpenAdminAudit={isUserAdmin ? () => setIsAdminAuditModalOpen(true) : undefined}
+                    onOpenAdminAudit={isUserAdmin || adminCheckError ? () => setIsAdminAuditModalOpen(true) : undefined}
+                    adminCheckError={adminCheckError}
                     onDeleteReview={handleDeleteReview}
                     onRefreshReviews={handleRefreshReviews}
                     isUserAdmin={isUserAdmin}
@@ -1054,6 +1140,29 @@ export default function App() {
             </AnimatePresence>
           </main>
         </div>
+      )}
+
+      {aiExpansion && (
+        <div aria-hidden="true" className="ai-entry-expansion" style={aiExpansion}
+          onAnimationEnd={() => setAiExpansion(null)} />
+      )}
+      {hasOpenedAi && (
+        <Suspense fallback={showAiContent ? <p role="status" className="p-6 text-sm text-slate-500">正在加载 AI 助手…</p> : null}>
+          <AiAssistantPage
+            key={currentUser?.id || 'guest'}
+            isActive={showAiContent}
+            isMobile={viewMode === 'mobile'}
+            onBack={closeAiPage}
+            authReady={authReady}
+            loginRevision={aiLoginRevision}
+            userId={currentUser?.id || null}
+            userPoints={userPoints}
+            prompt={aiPrompt}
+            onPromptChange={setAiPrompt}
+            onLogin={() => handleOpenAuth('login')}
+            onBalance={handleAiBalance}
+          />
+        </Suspense>
       )}
 
       {/* ========================================================= */}
@@ -1074,18 +1183,6 @@ export default function App() {
             pendingLikeIds={pendingLikeIds}
             refreshToken={reviewRevision}
             likesLoading={likesLoading}
-          />
-          </Suspense>
-        )}
-      </AnimatePresence>
-
-      {/* 2. Agent 维护公告 Modal (版本 pre1.0.1) */}
-      <AnimatePresence>
-        {isAiModalOpen && (
-          <Suspense fallback={<LazyFallback />}>
-          <AgentNoticeModal
-            isOpen={isAiModalOpen}
-            onClose={() => setIsAiModalOpen(false)}
           />
           </Suspense>
         )}
@@ -1126,23 +1223,6 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      {/* 5. 院系库 Modal */}
-      <AnimatePresence>
-        {isCollegesModalOpen && (
-          <Suspense fallback={<LazyFallback />}>
-          <CollegeListModal
-            isOpen={isCollegesModalOpen}
-            onClose={() => setIsCollegesModalOpen(false)}
-            colleges={colleges}
-            onSelectCollege={(_college, collegeId) => {
-              setInitialTeacherSearch(collegeId || _college || '');
-              setCurrentTab('search');
-            }}
-          />
-          </Suspense>
-        )}
-      </AnimatePresence>
-
       {/* 6. 经验攻略 / 教务通知 / 历史迁移说明 Modal */}
       <AnimatePresence>
         {isExperienceModalOpen && (
@@ -1156,6 +1236,12 @@ export default function App() {
         )}
       </AnimatePresence>
 
+      <AnimatePresence>
+        {isSiteNoticeOpen && (
+          <AgentNoticeModal onClose={() => setIsSiteNoticeOpen(false)} />
+        )}
+      </AnimatePresence>
+
       {/* 7. Supabase 用户认证 Modal (登录 / 注册) */}
       <AnimatePresence>
         {isAuthModalOpen && (
@@ -1164,9 +1250,11 @@ export default function App() {
             isOpen={isAuthModalOpen}
             onClose={() => setIsAuthModalOpen(false)}
             initialMode={authModalMode}
+            colleges={colleges}
             onAuthSuccess={(user) => {
               applyCurrentUser(user);
-              loadUserPointsData(user.id);
+              setAiLoginRevision(value => value + 1);
+              loadUserPointsData(user.id, false);
               setIsAuthModalOpen(false);
             }}
           />
@@ -1176,7 +1264,7 @@ export default function App() {
 
       {/* 8. 管理员审核后台工作台 Modal */}
       <AnimatePresence>
-        {isAdminAuditModalOpen && isUserAdmin && (
+        {isAdminAuditModalOpen && currentUser && (
           <Suspense fallback={<LazyFallback />}>
           <AdminAuditModal
             isOpen={isAdminAuditModalOpen}

@@ -1,0 +1,1202 @@
+{
+  "version": 1,
+  "sections": [
+    "第一部分：基本情况、专业态度与发展规划",
+    "第二部分：学历竞争与“优秀”标准的认知",
+    "第三部分：课外参与行为、动机与实际收获",
+    "第四部分：发展焦虑与同辈比较",
+    "第五部分：“内卷”“躺平”与发展选择",
+    "第六部分：个人价值与改进建议"
+  ],
+  "questions": [
+    {
+      "id": 1,
+      "section": 0,
+      "title": "你的年级是？",
+      "type": "single",
+      "options": [
+        {
+          "id": "A",
+          "label": "大一",
+          "other": false
+        },
+        {
+          "id": "B",
+          "label": "大二",
+          "other": false
+        }
+      ],
+      "hint": "",
+      "exclusive": []
+    },
+    {
+      "id": 2,
+      "section": 0,
+      "title": "你的专业类别是？",
+      "type": "single",
+      "options": [
+        {
+          "id": "A",
+          "label": "理学",
+          "other": false
+        },
+        {
+          "id": "B",
+          "label": "工学",
+          "other": false
+        },
+        {
+          "id": "C",
+          "label": "文学、历史学、哲学",
+          "other": false
+        },
+        {
+          "id": "D",
+          "label": "经济学、管理学、法学",
+          "other": false
+        },
+        {
+          "id": "E",
+          "label": "教育学、艺术学",
+          "other": false
+        },
+        {
+          "id": "F",
+          "label": "医学、农学",
+          "other": false
+        },
+        {
+          "id": "G",
+          "label": "其他",
+          "other": true
+        }
+      ],
+      "hint": "",
+      "exclusive": []
+    },
+    {
+      "id": 3,
+      "section": 0,
+      "title": "假如暂时不必考虑升学、就业、同辈竞争和他人期待，你最希望在大学期间投入时间做哪些事情？",
+      "type": "multi",
+      "options": [
+        {
+          "id": "A",
+          "label": "深入学习感兴趣的课程或知识",
+          "other": false
+        },
+        {
+          "id": "B",
+          "label": "参加学科竞赛，挑战和解决实际问题",
+          "other": false
+        },
+        {
+          "id": "C",
+          "label": "参与科研，探索感兴趣的问题",
+          "other": false
+        },
+        {
+          "id": "D",
+          "label": "参加社团或学生组织",
+          "other": false
+        },
+        {
+          "id": "E",
+          "label": "结交朋友，发展友谊",
+          "other": false
+        },
+        {
+          "id": "F",
+          "label": "体验恋爱，建立亲密关系",
+          "other": false
+        },
+        {
+          "id": "G",
+          "label": "发展文艺、运动等个人爱好",
+          "other": false
+        },
+        {
+          "id": "H",
+          "label": "旅行、实习或参加社会实践，了解社会",
+          "other": false
+        },
+        {
+          "id": "I",
+          "label": "自由安排生活，充分休息和放松",
+          "other": false
+        },
+        {
+          "id": "J",
+          "label": "其他",
+          "other": true
+        },
+        {
+          "id": "K",
+          "label": "暂时不清楚自己想做什么",
+          "other": false
+        }
+      ],
+      "hint": "可选择所有符合的项目；最后一项与其他选项互斥。",
+      "exclusive": [
+        "K"
+      ]
+    },
+    {
+      "id": 4,
+      "section": 0,
+      "title": "关于目前所学专业，哪些描述符合你的实际情况？",
+      "type": "multi",
+      "options": [
+        {
+          "id": "A",
+          "label": "我对本专业的学习内容感兴趣",
+          "other": false
+        },
+        {
+          "id": "B",
+          "label": "我看好本专业相关领域的发展前景",
+          "other": false
+        },
+        {
+          "id": "C",
+          "label": "我希望未来在本专业或相关领域深造、就业",
+          "other": false
+        },
+        {
+          "id": "D",
+          "label": "以上描述都不符合",
+          "other": false
+        },
+        {
+          "id": "E",
+          "label": "暂不了解，无法判断",
+          "other": false
+        }
+      ],
+      "hint": "可选择所有符合的描述；后两项与其他选项互斥。",
+      "exclusive": [
+        "D",
+        "E"
+      ]
+    },
+    {
+      "id": 5,
+      "section": 0,
+      "title": "你目前更倾向于哪种毕业去向？",
+      "type": "single",
+      "options": [
+        {
+          "id": "A",
+          "label": "国内读研",
+          "other": false
+        },
+        {
+          "id": "B",
+          "label": "出国或出境深造",
+          "other": false
+        },
+        {
+          "id": "C",
+          "label": "直接就业",
+          "other": false
+        },
+        {
+          "id": "D",
+          "label": "考公、考编等",
+          "other": false
+        },
+        {
+          "id": "E",
+          "label": "创业或自由职业",
+          "other": false
+        },
+        {
+          "id": "F",
+          "label": "方向尚不明确，正在探索",
+          "other": false
+        }
+      ],
+      "hint": "",
+      "exclusive": []
+    },
+    {
+      "id": 6,
+      "section": 1,
+      "title": "你认为学好课内课程、取得良好成绩，是否足以满足未来升学或就业的需要？",
+      "type": "single",
+      "options": [
+        {
+          "id": "A",
+          "label": "完全足够",
+          "other": false
+        },
+        {
+          "id": "B",
+          "label": "比较足够",
+          "other": false
+        },
+        {
+          "id": "C",
+          "label": "不确定",
+          "other": false
+        },
+        {
+          "id": "D",
+          "label": "不太足够",
+          "other": false
+        },
+        {
+          "id": "E",
+          "label": "完全不够",
+          "other": false
+        }
+      ],
+      "hint": "",
+      "exclusive": []
+    },
+    {
+      "id": 7,
+      "section": 1,
+      "title": "你认为一名“优秀大学生”应具备哪些特征？",
+      "type": "multi",
+      "options": [
+        {
+          "id": "A",
+          "label": "专业基础扎实",
+          "other": false
+        },
+        {
+          "id": "B",
+          "label": "具有竞赛、科研等成果",
+          "other": false
+        },
+        {
+          "id": "C",
+          "label": "有明确目标与行动力",
+          "other": false
+        },
+        {
+          "id": "D",
+          "label": "具有独立思考和解决问题的能力",
+          "other": false
+        },
+        {
+          "id": "E",
+          "label": "有广泛兴趣与探索精神",
+          "other": false
+        },
+        {
+          "id": "F",
+          "label": "具有责任感和社会贡献意识",
+          "other": false
+        },
+        {
+          "id": "G",
+          "label": "身心健康、生活自主",
+          "other": false
+        },
+        {
+          "id": "H",
+          "label": "具备沟通协作能力",
+          "other": false
+        },
+        {
+          "id": "I",
+          "label": "其他",
+          "other": true
+        }
+      ],
+      "hint": "",
+      "exclusive": []
+    },
+    {
+      "id": 8,
+      "section": 1,
+      "title": "你认为大学生还需要在哪些方面投入精力，才能提升未来竞争力？",
+      "type": "multi",
+      "options": [
+        {
+          "id": "A",
+          "label": "专业课程与基础知识",
+          "other": false
+        },
+        {
+          "id": "B",
+          "label": "学科竞赛",
+          "other": false
+        },
+        {
+          "id": "C",
+          "label": "科研项目与论文",
+          "other": false
+        },
+        {
+          "id": "D",
+          "label": "实习和社会实践",
+          "other": false
+        },
+        {
+          "id": "E",
+          "label": "英语、计算机等技能证书",
+          "other": false
+        },
+        {
+          "id": "F",
+          "label": "学生组织与社会活动",
+          "other": false
+        },
+        {
+          "id": "G",
+          "label": "人际交往和综合能力",
+          "other": false
+        },
+        {
+          "id": "H",
+          "label": "其他",
+          "other": true
+        }
+      ],
+      "hint": "",
+      "exclusive": []
+    },
+    {
+      "id": 9,
+      "section": 1,
+      "title": "你主要从哪些渠道了解到学历竞争、升学或就业形势？",
+      "type": "multi",
+      "options": [
+        {
+          "id": "A",
+          "label": "社交媒体和网络平台",
+          "other": false
+        },
+        {
+          "id": "B",
+          "label": "同学、学长学姐",
+          "other": false
+        },
+        {
+          "id": "C",
+          "label": "老师或辅导员",
+          "other": false
+        },
+        {
+          "id": "D",
+          "label": "家人",
+          "other": false
+        },
+        {
+          "id": "E",
+          "label": "学校官方信息",
+          "other": false
+        },
+        {
+          "id": "F",
+          "label": "招聘、实习或升学的实际要求",
+          "other": false
+        },
+        {
+          "id": "G",
+          "label": "很少关注此类信息",
+          "other": false
+        },
+        {
+          "id": "H",
+          "label": "其他",
+          "other": true
+        }
+      ],
+      "hint": "“很少关注”与其他选项互斥。",
+      "exclusive": [
+        "G"
+      ]
+    },
+    {
+      "id": 10,
+      "section": 1,
+      "title": "以下哪些想法符合你目前的真实感受？",
+      "type": "multi",
+      "options": [
+        {
+          "id": "A",
+          "label": "我觉得本科学历的竞争优势有所减弱",
+          "other": false
+        },
+        {
+          "id": "B",
+          "label": "我担心仅凭本科学历难以获得理想工作",
+          "other": false
+        },
+        {
+          "id": "C",
+          "label": "即使课程成绩不错，我也担心缺乏其他优势",
+          "other": false
+        },
+        {
+          "id": "D",
+          "label": "网络上的学历、就业信息会影响我的判断",
+          "other": false
+        },
+        {
+          "id": "E",
+          "label": "我认为大学生的优秀不能只由绩点、证书和奖项衡量",
+          "other": false
+        },
+        {
+          "id": "F",
+          "label": "以上均不符合",
+          "other": false
+        }
+      ],
+      "hint": "可选择多项；“以上均不符合”与其他选项互斥。",
+      "exclusive": [
+        "F"
+      ]
+    },
+    {
+      "id": 11,
+      "section": 2,
+      "title": "进入大学以来，你实际参加过哪些活动？",
+      "type": "multi",
+      "options": [
+        {
+          "id": "A",
+          "label": "学科竞赛",
+          "other": false
+        },
+        {
+          "id": "B",
+          "label": "科研项目或实验室工作",
+          "other": false
+        },
+        {
+          "id": "C",
+          "label": "考证和技能培训",
+          "other": false
+        },
+        {
+          "id": "D",
+          "label": "社团或学生组织",
+          "other": false
+        },
+        {
+          "id": "E",
+          "label": "实习或社会实践",
+          "other": false
+        },
+        {
+          "id": "F",
+          "label": "自主学习课外专业技能",
+          "other": false
+        },
+        {
+          "id": "G",
+          "label": "其他",
+          "other": true
+        },
+        {
+          "id": "H",
+          "label": "以上均未参加",
+          "other": false
+        }
+      ],
+      "hint": "“以上均未参加”与其他选项互斥。",
+      "exclusive": [
+        "H"
+      ]
+    },
+    {
+      "id": 12,
+      "section": 2,
+      "title": "你参加或计划参加课外活动的原因有哪些？",
+      "type": "multi",
+      "options": [
+        {
+          "id": "A",
+          "label": "个人兴趣",
+          "other": false
+        },
+        {
+          "id": "B",
+          "label": "掌握知识和提升能力",
+          "other": false
+        },
+        {
+          "id": "C",
+          "label": "为保研、考研或就业积累经历",
+          "other": false
+        },
+        {
+          "id": "D",
+          "label": "获得奖项、证书等成果",
+          "other": false
+        },
+        {
+          "id": "E",
+          "label": "看到同学参加，担心自己落后",
+          "other": false
+        },
+        {
+          "id": "F",
+          "label": "老师、家人或学长学姐的建议与期待",
+          "other": false
+        },
+        {
+          "id": "G",
+          "label": "尚未确定方向，希望尝试探索",
+          "other": false
+        },
+        {
+          "id": "H",
+          "label": "其他",
+          "other": true
+        },
+        {
+          "id": "I",
+          "label": "暂时没有参与打算",
+          "other": false
+        }
+      ],
+      "hint": "“暂时没有参与打算”与其他选项互斥。",
+      "exclusive": [
+        "I"
+      ]
+    },
+    {
+      "id": 13,
+      "section": 2,
+      "title": "如果一项与你的专业及兴趣关联不大的活动，主要优势是能够为升学评价加分，你会考虑参加吗？",
+      "type": "single",
+      "options": [
+        {
+          "id": "A",
+          "label": "会，升学机会对我很重要",
+          "other": false
+        },
+        {
+          "id": "B",
+          "label": "可能会，取决于时间投入和加分价值",
+          "other": false
+        },
+        {
+          "id": "C",
+          "label": "可能不会，更愿意把时间投入其他活动",
+          "other": false
+        },
+        {
+          "id": "D",
+          "label": "不会，我更重视内容与个人发展是否匹配",
+          "other": false
+        },
+        {
+          "id": "E",
+          "label": "暂时无法判断",
+          "other": false
+        }
+      ],
+      "hint": "",
+      "exclusive": []
+    },
+    {
+      "id": 14,
+      "section": 2,
+      "title": "假设时间有限，你更倾向选择哪一种安排？",
+      "type": "single",
+      "options": [
+        {
+          "id": "A",
+          "label": "参加对升学或就业较有利，但自己兴趣不大的活动",
+          "other": false
+        },
+        {
+          "id": "B",
+          "label": "参加自己感兴趣、能提升能力，但短期不易得到认可的活动",
+          "other": false
+        },
+        {
+          "id": "C",
+          "label": "根据具体活动的投入和收益再判断",
+          "other": false
+        },
+        {
+          "id": "D",
+          "label": "暂不参加课外活动，优先完成课程学习",
+          "other": false
+        }
+      ],
+      "hint": "",
+      "exclusive": []
+    },
+    {
+      "id": 15,
+      "section": 2,
+      "title": "你是否经历过以下情况？",
+      "type": "multi",
+      "options": [
+        {
+          "id": "A",
+          "label": "因为别人参加竞赛或科研，我也想跟着参加",
+          "other": false
+        },
+        {
+          "id": "B",
+          "label": "没有充分了解活动就报名",
+          "other": false
+        },
+        {
+          "id": "C",
+          "label": "同时安排过多任务，难以深入投入",
+          "other": false
+        },
+        {
+          "id": "D",
+          "label": "为获得外部成果，放弃了更感兴趣的事",
+          "other": false
+        },
+        {
+          "id": "E",
+          "label": "明知活动收获有限，却因已投入时间而不愿退出",
+          "other": false
+        },
+        {
+          "id": "F",
+          "label": "课外活动挤占了专业课程学习时间",
+          "other": false
+        },
+        {
+          "id": "G",
+          "label": "因担心落后而参加自己兴趣不大的活动",
+          "other": false
+        },
+        {
+          "id": "H",
+          "label": "以上均未经历",
+          "other": false
+        }
+      ],
+      "hint": "仅勾选实际经历过的情况；“以上均未经历”与其他选项互斥。",
+      "exclusive": [
+        "H"
+      ]
+    },
+    {
+      "id": 16,
+      "section": 2,
+      "title": "你认为自己参加过的课外活动带来了哪些实际收获？",
+      "type": "multi",
+      "options": [
+        {
+          "id": "A",
+          "label": "专业知识与实践能力提高",
+          "other": false
+        },
+        {
+          "id": "B",
+          "label": "更明确自己的兴趣或发展方向",
+          "other": false
+        },
+        {
+          "id": "C",
+          "label": "获得升学、就业相关的奖项或经历",
+          "other": false
+        },
+        {
+          "id": "D",
+          "label": "提高沟通与团队合作能力",
+          "other": false
+        },
+        {
+          "id": "E",
+          "label": "认识到不适合自己的方向",
+          "other": false
+        },
+        {
+          "id": "F",
+          "label": "收获较有限，未达到原本预期",
+          "other": false
+        },
+        {
+          "id": "G",
+          "label": "没有参加过相关活动",
+          "other": false
+        },
+        {
+          "id": "H",
+          "label": "其他",
+          "other": true
+        }
+      ],
+      "hint": "“没有参加过”与其他选项互斥。",
+      "exclusive": [
+        "G"
+      ]
+    },
+    {
+      "id": 17,
+      "section": 3,
+      "title": "你目前的学习与发展压力主要来自哪些方面？",
+      "type": "multi",
+      "options": [
+        {
+          "id": "A",
+          "label": "就业前景",
+          "other": false
+        },
+        {
+          "id": "B",
+          "label": "考研或保研竞争",
+          "other": false
+        },
+        {
+          "id": "C",
+          "label": "与同龄人比较",
+          "other": false
+        },
+        {
+          "id": "D",
+          "label": "家庭期待",
+          "other": false
+        },
+        {
+          "id": "E",
+          "label": "学校评价和选拔制度",
+          "other": false
+        },
+        {
+          "id": "F",
+          "label": "对自身能力缺乏信心",
+          "other": false
+        },
+        {
+          "id": "G",
+          "label": "尚未明确发展目标",
+          "other": false
+        },
+        {
+          "id": "H",
+          "label": "时间精力有限，难以兼顾任务",
+          "other": false
+        },
+        {
+          "id": "I",
+          "label": "其他",
+          "other": true
+        },
+        {
+          "id": "J",
+          "label": "没有明显压力",
+          "other": false
+        }
+      ],
+      "hint": "“没有明显压力”与其他选项互斥。",
+      "exclusive": [
+        "J"
+      ]
+    },
+    {
+      "id": 18,
+      "section": 3,
+      "title": "看到同学获得重要竞赛奖项、科研成果或实习机会，你通常会？",
+      "type": "single",
+      "options": [
+        {
+          "id": "A",
+          "label": "受到激励，想学习对方经验",
+          "other": false
+        },
+        {
+          "id": "B",
+          "label": "感到焦虑，担心自己落后",
+          "other": false
+        },
+        {
+          "id": "C",
+          "label": "既受到激励，也感到压力",
+          "other": false
+        },
+        {
+          "id": "D",
+          "label": "认为发展方向不同，对自己影响不大",
+          "other": false
+        },
+        {
+          "id": "E",
+          "label": "其他",
+          "other": true
+        }
+      ],
+      "hint": "",
+      "exclusive": []
+    },
+    {
+      "id": 19,
+      "section": 4,
+      "title": "回顾最近一个月，你认为自己的学习与发展状态最接近哪一种？",
+      "type": "single",
+      "options": [
+        {
+          "id": "A",
+          "label": "偏向“卷”：担心落后，不断增加投入，较难让自己停下来",
+          "other": false
+        },
+        {
+          "id": "B",
+          "label": "偏向“45°躺平”：想努力也想放松，在加大投入与减少投入间摇摆",
+          "other": false
+        },
+        {
+          "id": "C",
+          "label": "偏向“摆烂”：主动投入较少，对原本在意的部分目标也不太在意",
+          "other": false
+        },
+        {
+          "id": "D",
+          "label": "按自己的节奏发展：依据个人目标投入，能够接受不同的进度",
+          "other": false
+        },
+        {
+          "id": "E",
+          "label": "其他状态",
+          "other": true
+        },
+        {
+          "id": "F",
+          "label": "暂时无法判断",
+          "other": false
+        }
+      ],
+      "hint": "这些说法只描述个人感受，没有好坏之分。",
+      "exclusive": []
+    },
+    {
+      "id": 20,
+      "section": 4,
+      "title": "如果上一题选择了C“偏向摆烂”，你认为主要原因有哪些？",
+      "type": "multi",
+      "options": [
+        {
+          "id": "A",
+          "label": "家庭经济条件较好，暂时没有明显的升学或就业压力",
+          "other": false
+        },
+        {
+          "id": "B",
+          "label": "曾经努力过，但感觉无论怎样投入都很难赶上别人",
+          "other": false
+        },
+        {
+          "id": "C",
+          "label": "高中阶段学习负担较重，进入大学后希望减少竞争、休息调整",
+          "other": false
+        },
+        {
+          "id": "D",
+          "label": "目前没有找到值得持续投入的目标或方向",
+          "other": false
+        },
+        {
+          "id": "E",
+          "label": "其他",
+          "other": true
+        }
+      ],
+      "hint": "仅上一题选C的同学填写；其他同学跳过本题。",
+      "exclusive": []
+    },
+    {
+      "id": 21,
+      "section": 4,
+      "title": "面对较大竞争压力，你通常会采取哪些应对方式？",
+      "type": "multi",
+      "options": [
+        {
+          "id": "A",
+          "label": "增加学习和课外活动投入",
+          "other": false
+        },
+        {
+          "id": "B",
+          "label": "重新评估目标，调整优先级",
+          "other": false
+        },
+        {
+          "id": "C",
+          "label": "向老师、朋友或家人寻求建议",
+          "other": false
+        },
+        {
+          "id": "D",
+          "label": "暂时减少活动，休息调整",
+          "other": false
+        },
+        {
+          "id": "E",
+          "label": "回避或暂时放弃部分目标",
+          "other": false
+        },
+        {
+          "id": "F",
+          "label": "通常不会明显受到影响",
+          "other": false
+        },
+        {
+          "id": "G",
+          "label": "其他",
+          "other": true
+        }
+      ],
+      "hint": "",
+      "exclusive": []
+    },
+    {
+      "id": 22,
+      "section": 4,
+      "title": "关于大学阶段的发展选择，哪些观点符合你的想法？",
+      "type": "multi",
+      "options": [
+        {
+          "id": "A",
+          "label": "没有明确目标时，多尝试不同方向也是必要的",
+          "other": false
+        },
+        {
+          "id": "B",
+          "label": "参加活动前应考虑它是否符合个人长期发展",
+          "other": false
+        },
+        {
+          "id": "C",
+          "label": "为争取升学就业机会，参加兴趣不大的活动可以理解",
+          "other": false
+        },
+        {
+          "id": "D",
+          "label": "如果活动长期收获有限，主动退出可以是合理选择",
+          "other": false
+        },
+        {
+          "id": "E",
+          "label": "稳定的学习和生活节奏同样有价值",
+          "other": false
+        },
+        {
+          "id": "F",
+          "label": "在过度竞争时，降低对外部评价的追求是一种合理调整",
+          "other": false
+        },
+        {
+          "id": "G",
+          "label": "以上均不符合",
+          "other": false
+        }
+      ],
+      "hint": "“以上均不符合”与其他选项互斥。",
+      "exclusive": [
+        "G"
+      ]
+    },
+    {
+      "id": 23,
+      "section": 4,
+      "title": "你认为低年级大学生在自我发展中可能遭遇哪些困境？",
+      "type": "multi",
+      "options": [
+        {
+          "id": "A",
+          "label": "缺乏目标，不了解自己的兴趣与能力",
+          "other": false
+        },
+        {
+          "id": "B",
+          "label": "过于关注绩点、奖项和履历",
+          "other": false
+        },
+        {
+          "id": "C",
+          "label": "受到同辈比较影响，盲目增加任务",
+          "other": false
+        },
+        {
+          "id": "D",
+          "label": "对未来缺乏信心，学习动力下降",
+          "other": false
+        },
+        {
+          "id": "E",
+          "label": "过早确定方向，限制其他尝试",
+          "other": false
+        },
+        {
+          "id": "F",
+          "label": "缺少科研、竞赛和生涯指导",
+          "other": false
+        },
+        {
+          "id": "G",
+          "label": "其他",
+          "other": true
+        },
+        {
+          "id": "H",
+          "label": "没有明显困境",
+          "other": false
+        }
+      ],
+      "hint": "“没有明显困境”与其他选项互斥。",
+      "exclusive": [
+        "H"
+      ]
+    },
+    {
+      "id": 24,
+      "section": 5,
+      "title": "你认为大学四年值得追求哪些收获？",
+      "type": "multi",
+      "options": [
+        {
+          "id": "A",
+          "label": "扎实的专业知识和学习能力",
+          "other": false
+        },
+        {
+          "id": "B",
+          "label": "理想的升学或就业机会",
+          "other": false
+        },
+        {
+          "id": "C",
+          "label": "探索个人兴趣与方向",
+          "other": false
+        },
+        {
+          "id": "D",
+          "label": "独立思考和解决问题的能力",
+          "other": false
+        },
+        {
+          "id": "E",
+          "label": "友谊、人际关系和社会经验",
+          "other": false
+        },
+        {
+          "id": "F",
+          "label": "社会责任感与贡献",
+          "other": false
+        },
+        {
+          "id": "G",
+          "label": "良好的身心状态与生活习惯",
+          "other": false
+        },
+        {
+          "id": "H",
+          "label": "其他",
+          "other": true
+        }
+      ],
+      "hint": "",
+      "exclusive": []
+    },
+    {
+      "id": 25,
+      "section": 5,
+      "title": "以下哪些说法符合你的价值判断？",
+      "type": "multi",
+      "options": [
+        {
+          "id": "A",
+          "label": "个人成长不应完全由外部评价决定",
+          "other": false
+        },
+        {
+          "id": "B",
+          "label": "暂时不明确方向，也可以通过实践逐步探索",
+          "other": false
+        },
+        {
+          "id": "C",
+          "label": "应同时考虑社会现实需求和个人兴趣",
+          "other": false
+        },
+        {
+          "id": "D",
+          "label": "大学教育也应重视独立人格与社会责任感",
+          "other": false
+        },
+        {
+          "id": "E",
+          "label": "找到适合自己的道路比单纯超越他人更重要",
+          "other": false
+        },
+        {
+          "id": "F",
+          "label": "以上均不符合",
+          "other": false
+        }
+      ],
+      "hint": "“以上均不符合”与其他选项互斥。",
+      "exclusive": [
+        "F"
+      ]
+    },
+    {
+      "id": 26,
+      "section": 5,
+      "title": "你希望学校通过哪些方式帮助低年级学生更好地发展？",
+      "type": "multi",
+      "options": [
+        {
+          "id": "A",
+          "label": "提供专业与职业发展指导",
+          "other": false
+        },
+        {
+          "id": "B",
+          "label": "提供低门槛科研体验机会",
+          "other": false
+        },
+        {
+          "id": "C",
+          "label": "完善竞赛、科研中的指导和反馈",
+          "other": false
+        },
+        {
+          "id": "D",
+          "label": "改进奖学金、保研等评价方式，更重视实际成长",
+          "other": false
+        },
+        {
+          "id": "E",
+          "label": "减少形式化考核与重复性任务",
+          "other": false
+        },
+        {
+          "id": "F",
+          "label": "提供心理支持与压力管理资源",
+          "other": false
+        },
+        {
+          "id": "G",
+          "label": "增加真实社会实践和职业体验",
+          "other": false
+        },
+        {
+          "id": "H",
+          "label": "其他",
+          "other": true
+        }
+      ],
+      "hint": "",
+      "exclusive": []
+    },
+    {
+      "id": 27,
+      "section": 5,
+      "title": "在大学学习、科研、竞赛或未来规划中，你是否经历过“没有明确目标，却不敢停止努力”的时刻？愿意的话请简要分享。",
+      "type": "text",
+      "options": [],
+      "hint": "",
+      "exclusive": []
+    }
+  ]
+}

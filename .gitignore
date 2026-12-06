@@ -17,3 +17,16 @@ docs.zip
 schule2026-2027-1/*.csv
 schule2026-2027-1/import-output/
 schule2026-2027-1/supabase-web-import/
+# Local moderation/analytics console stays on this machine; it reads secrets
+# from its own .env and is never deployed.
+local-console/
+local-console.zip
+
+# Private survey databases and sidecars
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+
+# Personal scratch page and the AstrBot plugin, kept out of this repository.
+雪地骑大象.html
+plugins/

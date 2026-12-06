@@ -36,6 +36,17 @@
   }
 }
 
+/*
+ * iOS Safari zooms the whole page when a focused input/textarea/select has a computed
+ * font-size below 16px (text-xs / text-sm), and does not always zoom back out. On phones
+ * every form control is therefore kept at 16px. This rule is unlayered, so it wins over
+ * Tailwind's text-* utilities.
+ */
+@media (max-width: 767px) {
+  input, textarea, select { font-size: 16px; }
+}
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
 /* Prevent scrollbar layout shift and sudden scrollbar flash during transitions */
 html {
   scrollbar-gutter: stable;
@@ -93,6 +104,54 @@ body {
 @media (max-width: 639px) {
   .modal-panel input, .modal-panel textarea, .modal-panel select { font-size: 16px; }
 }
+
+.ai-entry-expansion {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  touch-action: none;
+  background: white;
+  animation: ai-expand 360ms cubic-bezier(.32, 0, .18, 1) both;
+}
+@keyframes ai-expand {
+  from { clip-path: var(--ai-origin); background-color: var(--ai-origin-color); }
+  to { clip-path: inset(0 round 0px); background-color: white; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #ai-assistant-page:not(.hidden) > div { animation: ai-chat-appear 160ms ease-out both; }
+  @keyframes ai-chat-appear { from { opacity: 0; } to { opacity: 1; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ai-entry-expansion { animation-duration: 1ms; }
+}
+
+.ai-markdown { min-width: 0; overflow-wrap: anywhere; }
+.ai-markdown > :first-child { margin-top: 0; }
+.ai-markdown h1, .ai-markdown h2, .ai-markdown h3,
+.ai-markdown h4, .ai-markdown h5, .ai-markdown h6 {
+  margin: 1em 0 0.5em; font-weight: 700; line-height: 1.4;
+}
+.ai-markdown h1 { font-size: 1.4em; }
+.ai-markdown h2 { font-size: 1.25em; }
+.ai-markdown h3 { font-size: 1.1em; }
+.ai-markdown blockquote { border-left: 3px solid #a5b4fc; padding-left: 1em; margin: 0.75em 0; color: #4b5563; }
+.ai-markdown hr { border-color: #e5e7eb; margin: 1em 0; }
+.ai-markdown :not(pre) > code { background: #e5e7eb; border-radius: 4px; padding: 0.15em 0.3em; font-size: 0.9em; }
+.ai-markdown pre { overflow-wrap: normal; }
+.ai-table-scroll { max-width: 100%; overflow-x: auto; margin: 0.75em 0; overscroll-behavior-x: contain; }
+.ai-table-scroll:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; }
+.ai-markdown table { width: 100%; border-collapse: collapse; font-size: 0.95em; }
+.ai-markdown th, .ai-markdown td { border: 1px solid #d1d5db; padding: 0.55em 0.8em; min-width: 7rem; vertical-align: top; }
+.ai-markdown th { background: #eef2ff; font-weight: 600; }
+.ai-markdown tbody tr:nth-child(even) { background: #f9fafb; }
+.ai-markdown .katex-display { max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 0.5em 0; }
+.ai-markdown .katex-display > .katex { white-space: nowrap; text-align: left; }
+.ai-markdown .katex { font-size: 1.1em; overflow-wrap: normal; }
+.ai-markdown :not(.katex-display) > .katex {
+  display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden;
+  padding: 0.2em 0; vertical-align: middle;
+}
+.ai-markdown .katex-error { white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* Clean, unobtrusive overlay scrollbars */
 ::-webkit-scrollbar {

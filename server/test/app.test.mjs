@@ -11,6 +11,7 @@ async function fixture(t) {
       id: 's', courseName: 'Calculus', campus: '犀浦校区', meetings: [{ id: 'm', teacherId: 't', weekday: 1 }],
     }] }; },
     teachers: async () => ({ cache: 'HIT', rows: [{ id: 't', name: 'Teacher', overall_score: 4 }] }),
+    teacher: async id => ({ cache: 'HIT', row: id === 't' ? { id, name: 'Teacher', overall_score: 4 } : null }),
     reviews: async () => ({ cache: 'HIT', rows: [{ id: 'r', teacher_id: 't', status: 'approved', created_at: '2026-01-01' }] }),
     mutate: operation => operation(), changedReview: async (...args) => { calls.push(['refresh', ...args]); },
   };
@@ -52,12 +53,28 @@ test('recommendation API selects current term and validates filters before loadi
   assert.equal((await f.request('/api/timetable/recommendations?weekday=8')).status, 400);
   assert.equal(f.calls.length, 1);
 });
+test('recommendation API applies teacher-name queries and rejects malformed names', async t => {
+  const f = await fixture(t);
+  const matching = await f.request('/api/timetable/recommendations?teacherName=%20teach%20&weekday=1');
+  assert.equal(matching.status, 200);
+  assert.equal((await matching.json()).data[0].teacher.id, 't');
+  const missing = await f.request('/api/timetable/recommendations?teacherName=Nobody');
+  assert.equal(missing.status, 200);
+  assert.deepEqual((await missing.json()).data, []);
+  assert.equal((await f.request('/api/timetable/recommendations?teacherName=a&teacherName=b')).status, 400);
+  assert.equal(f.calls.length, 2);
+});
+
 test('public reads use cache while privileged routes reject absent or invalid sessions', async t => {
   const f = await fixture(t);
   const response = await f.request('/api/teachers');
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('x-cache'), 'HIT');
   assert.equal((await response.json()).data.total, 1);
+  const detail = await f.request('/api/teachers/t');
+  assert.equal(detail.headers.get('x-cache'), 'HIT');
+  assert.deepEqual(await detail.json(), { data: { id: 't', name: 'Teacher', overall_score: 4 } });
+  assert.deepEqual(await (await f.request('/api/teachers/unknown')).json(), { data: null });
   assert.equal((await f.request('/api/reviews/r/approve', undefined, 'POST')).status, 401);
   assert.equal((await f.request('/api/reviews/r/approve', 'invalid', 'POST')).status, 401);
   assert.equal(f.calls.length, 0);

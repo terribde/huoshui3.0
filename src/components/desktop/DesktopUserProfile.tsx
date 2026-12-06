@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { UserPointTransaction, Review, Teacher } from '../../types';
-import { Coins, MessageSquare, Info, History, ArrowUpRight, CheckCircle2, ShieldAlert, Sparkles, User, Database, LogIn, LogOut, Lock, Clock, XCircle, ShieldCheck, Trash2, Edit3, AlertCircle, RotateCw } from 'lucide-react';
-import { isSupabaseConfigured } from '../../lib/supabase';
+import { Coins, MessageSquare, Info, History, ArrowUpRight, CheckCircle2, ShieldAlert, Sparkles, User, LogIn, LogOut, Lock, Clock, XCircle, ShieldCheck, Trash2, Edit3, AlertCircle, RotateCw } from 'lucide-react';
 import { isRating, RATING_DIMENSIONS } from '../../lib/ratings';
 
 interface DesktopUserProfileProps {
@@ -23,6 +22,7 @@ interface DesktopUserProfileProps {
   onDeleteReview?: (reviewId: string) => void;
   onRefreshReviews?: () => Promise<void>;
   isUserAdmin?: boolean;
+  adminCheckError?: string;
 }
 
 export const DesktopUserProfile: React.FC<DesktopUserProfileProps> = ({
@@ -44,6 +44,7 @@ export const DesktopUserProfile: React.FC<DesktopUserProfileProps> = ({
   onDeleteReview,
   onRefreshReviews,
   isUserAdmin = false,
+  adminCheckError = '',
 }) => {
   const isLoggedIn = Boolean(currentUser);
   const userNickname = currentUser?.user_metadata?.nickname || '西南交大学子';
@@ -111,12 +112,6 @@ export const DesktopUserProfile: React.FC<DesktopUserProfileProps> = ({
                     <p className="text-xs text-gray-500">
                       {isLoggedIn ? `${userCampus} · ${currentUser?.email}` : '登录后同步个人评教积分与记录'}
                     </p>
-                    {isSupabaseConfigured && (
-                      <span className="inline-flex items-center gap-1 text-2xs font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
-                        <Database className="w-3 h-3 text-emerald-600" />
-                        Supabase 云端直连
-                      </span>
-                    )}
                   </div>
                 </div>
               </div>
@@ -141,6 +136,7 @@ export const DesktopUserProfile: React.FC<DesktopUserProfileProps> = ({
             </div>
 
             {/* Admin Audit Quick Entrance */}
+            {adminCheckError && <p role="status" className="text-xs text-amber-700">{adminCheckError} 可打开下方入口重新核验。</p>}
             {onOpenAdminAudit && (
               <button
                 onClick={onOpenAdminAudit}
@@ -226,7 +222,7 @@ export const DesktopUserProfile: React.FC<DesktopUserProfileProps> = ({
                   </div>
                   <div>
                     <h4 className="text-sm font-bold text-gray-900">登录开启学生积分与全部特权</h4>
-                    <p className="text-xs text-gray-500 mt-0.5">新人注册即赠 100 初始积分 · 评价过审再领 20 分</p>
+                    <p className="text-xs text-gray-500 mt-0.5">新人注册即赠 50 初始积分 · 评价过审再领 20 分</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2 pt-1">
@@ -235,7 +231,7 @@ export const DesktopUserProfile: React.FC<DesktopUserProfileProps> = ({
                     className="flex-1 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs flex items-center justify-center gap-1.5 transition-all"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
-                    <span>立即注册 (赠送 100 积分)</span>
+                    <span>立即注册 (赠送 50 积分)</span>
                   </button>
                   <button
                     onClick={() => onOpenAuth('login')}
@@ -474,10 +470,7 @@ export const DesktopUserProfile: React.FC<DesktopUserProfileProps> = ({
                         <div className="p-2.5 rounded-xl bg-amber-50/80 border border-amber-200/80 text-2xs text-amber-800 flex items-start gap-2">
                           <Clock className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
                           <div>
-                            <strong>正在复核：</strong>正在由交大学工/学生审核组复核，预计24小时内公示。
-                            <span className="block text-amber-700 mt-0.5 font-medium">
-                              提示：+20 积分待审核通过后自动到账并记入教师主页。
-                            </span>
+                            <strong>提示：</strong>+20 积分待审核通过后自动到账并记入教师主页。
                           </div>
                         </div>
                       )}
@@ -602,11 +595,11 @@ export const DesktopUserProfile: React.FC<DesktopUserProfileProps> = ({
                 <span className="font-bold text-emerald-700 block">积分获取渠道：</span>
                 <p>• 每日签到奖励：+5 积分/天</p>
                 <p>• 提交审核通过评价：+20 积分/条</p>
-                <p>• 首次注册赠送：+100 初始积分</p>
+                <p>• 首次注册赠送：+50 初始积分</p>
               </div>
               <div className="p-2.5 bg-white rounded-xl border border-gray-100 space-y-1">
                 <span className="font-bold text-rose-700 block">积分消耗渠道：</span>
-                <p>• AI 智能问答助理：2 积分/次</p>
+                <p>• AI 智能问答助理：消耗以聊天框当前积分规则为准</p>
                 <p>• 教师库结构化检索：永久免费</p>
                 <p>• 六维雷达图查看：永久免费</p>
               </div>
@@ -614,6 +607,35 @@ export const DesktopUserProfile: React.FC<DesktopUserProfileProps> = ({
           </div>
         </div>
       </div>
+
+      {/* 网站备案信息 */}
+      <footer className="flex flex-wrap items-center justify-center gap-2 py-4 text-xs text-gray-400">
+        <a
+          href="https://beian.miit.gov.cn/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="hover:text-indigo-600 transition-colors"
+        >
+          晋ICP备2026014603号-1
+        </a>
+
+        <span>|</span>
+
+        <a
+          href="https://beian.mps.gov.cn/#/query/webSearch?code=14010602111362"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center gap-1 hover:text-indigo-600 transition-colors"
+        >
+          <img
+            src="/beian.png"
+            alt="公安备案"
+            className="w-4 h-4"
+          />
+          晋公网安备14010602111362号
+        </a>
+      </footer>
+
     </div>
   );
 };

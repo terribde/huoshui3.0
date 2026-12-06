@@ -1,75 +1,73 @@
-import React, { useState } from 'react';
-import { 
-  Search, 
-  Sparkles, 
-  Volume2, 
-  Sliders, 
-  Coins, 
+import React from 'react';
+import { SiteNoticeBanner } from '../AgentNoticeModal';
+import {
+  Search,
+  Sparkles,
+  Sliders,
+  Flame,
   PenLine,
+  Coins,
+  History,
+  GraduationCap,
+  FileText,
 } from 'lucide-react';
 import { motion } from 'motion/react';
 
 interface MobileQuarkHomeProps {
+  onOpenNotice?: () => void;
   currentUser?: any | null;
   onOpenAuth?: (mode?: 'login' | 'register') => void;
   userPoints: number;
-  onOpenSearch: (query?: string) => void;
-  onOpenRecommend: (course?: string) => void;
-  onOpenAiChat: (initialPrompt?: string) => void;
+  onOpenSearch: () => void;
+  onOpenAi: (button: HTMLButtonElement) => void;
+  /** 打开「本学期热门好评教师」全屏页面 */
+  onOpenHotTeachers: () => void;
+  onOpenRecommend: () => void;
   onOpenPoints: () => void;
   onOpenReview: () => void;
+  onOpenExperienceModal: (tab?: 'guides' | 'notices' | 'history') => void;
 }
 
 export const MobileQuarkHome: React.FC<MobileQuarkHomeProps> = ({
+  onOpenNotice,
   currentUser,
   onOpenAuth,
   userPoints,
   onOpenSearch,
+  onOpenAi,
+  onOpenHotTeachers,
   onOpenRecommend,
-  onOpenAiChat,
   onOpenPoints,
   onOpenReview,
+  onOpenExperienceModal,
 }) => {
-  const [query, setQuery] = useState('');
-  const [searchMode, setSearchMode] = useState<'ai' | 'search'>('search');
   const isLoggedIn = Boolean(currentUser);
 
-  const handleInputSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!query.trim()) return;
+  // 第一排：线条图标（对标夸克「AI 生图 / AI 写作 …」）
+  const mainActions = [
+    { id: 'hot', label: '热门好评教师', icon: Flame, onClick: onOpenHotTeachers },
+    { id: 'recommend', label: '智能选课', icon: Sliders, onClick: onOpenRecommend },
+    { id: 'review', label: '写评价', icon: PenLine, onClick: onOpenReview, badge: '+20' },
+  ];
 
-    if (searchMode === 'ai') {
-      onOpenAiChat(query.trim());
-    } else {
-      onOpenSearch(query.trim());
-    }
-    setQuery('');
-  };
-
-  const handleQuickPromptClick = (prompt: string, mode: 'ai' | 'recommend' | 'search') => {
-    if (mode === 'ai') {
-      onOpenAiChat(prompt);
-    } else if (mode === 'recommend') {
-      onOpenRecommend(prompt);
-    } else {
-      onOpenSearch(prompt);
-    }
-  };
+  // 第二排：彩色图标（对标夸克「扫描王 / 学习 / 日报 …」）
+  const campusActions = [
+    { id: 'history', label: '历史库', icon: History, gradient: 'from-blue-500 to-indigo-600', shadow: 'shadow-blue-500/25', onClick: () => onOpenExperienceModal('history') },
+    { id: 'points', label: '积分中心', icon: Coins, gradient: 'from-rose-500 to-red-600', shadow: 'shadow-rose-500/25', onClick: onOpenPoints },
+    { id: 'guides', label: '经验攻略', icon: GraduationCap, gradient: 'from-amber-500 to-orange-500', shadow: 'shadow-amber-500/25', onClick: () => onOpenExperienceModal('guides') },
+    { id: 'notices', label: '教务通知', icon: FileText, gradient: 'from-emerald-500 to-teal-600', shadow: 'shadow-emerald-500/25', onClick: () => onOpenExperienceModal('notices') },
+  ];
 
   return (
-    <div 
-      id="mobile-quark-home" 
-      className="w-full min-h-[75vh] px-4 pt-4 pb-20 flex flex-col justify-between items-center"
-    >
-      {/* 1. Top status / campus indicator + Points badge */}
-      <div className="w-full flex items-center justify-between text-xs text-gray-400 mb-6">
-        <span className="font-medium tracking-tight text-gray-500">西南交通大学 · 犀浦 / 九里</span>
-        
+    <div id="mobile-quark-home" className="w-full min-h-[calc(100dvh-4rem)] px-4 pt-4 pb-24 flex flex-col items-center">
+      {/* 1. 顶部：校区 + 积分 / 登录 */}
+      <div className="w-full flex items-center justify-between text-xs text-gray-400">
+        <span className="font-medium tracking-tight text-gray-500"> 犀浦 / 九里 / 东部 / 峨眉</span>
+
         {isLoggedIn ? (
-          <motion.div 
+          <motion.div
             onClick={onOpenPoints}
             whileTap={{ scale: 0.92 }}
-            whileHover={{ scale: 1.03 }}
             className="flex items-center gap-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full border border-amber-200/80 cursor-pointer transition-colors shadow-2xs"
           >
             <Coins className="w-3.5 h-3.5 text-amber-500" />
@@ -86,163 +84,65 @@ export const MobileQuarkHome: React.FC<MobileQuarkHomeProps> = ({
         )}
       </div>
 
-      {/* 2. Center Brand Title + Clean Quark AI Input Box */}
-      <div className="w-full flex-1 flex flex-col items-center justify-center -mt-6">
-        {/* Brand Title: Stylized Logo like Quark */}
-        <div className="flex flex-col items-center justify-center mb-6 select-none">
-          <div className="flex items-center gap-2">
-            <h1 className="text-4xl font-extrabold tracking-tight text-gray-950 font-sans">
-              交大活水
-            </h1>
-            <span className="px-2 py-0.5 rounded-full text-3xs font-bold bg-indigo-50 text-indigo-600 border border-indigo-100">
-              Agent
-            </span>
-          </div>
-          <p className="text-xs text-gray-400 mt-1.5 tracking-wide">
-            西南交通大学专属教师评价 · 校园智能助手
-          </p>
-        </div>
-
-        {/* Center Search Card (The Quark AI Input Box) */}
-        <div className="w-full bg-white rounded-3xl border border-gray-200/80 shadow-[0_6px_25px_rgb(0,0,0,0.06)] p-3.5 transition-all">
-          <form onSubmit={handleInputSubmit} className="space-y-3">
-            {/* Main Input */}
-            <div className="relative">
-              <input
-                id="mobile-search-input"
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={
-                  searchMode === 'search'
-                    ? '输入教师姓名、学院或课程搜索老师…'
-                    : '把问题和任务告诉我（如：高数老师选谁？）'
-                }
-                className="w-full px-2 py-1 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-hidden bg-transparent"
-              />
-            </div>
-
-            {/* Bottom Row Inside Card */}
-            <div className="flex items-center justify-between pt-1 border-t border-gray-100/80">
-              {/* Mode toggles with fluid sliding pill */}
-              <div className="flex items-center bg-gray-100/80 p-0.5 rounded-xl relative">
-                <button
-                  type="button"
-                  onClick={() => setSearchMode('search')}
-                  className={`relative z-10 px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors ${
-                    searchMode === 'search' ? 'text-white' : 'text-gray-600 hover:text-gray-900'
-                  }`}
-                >
-                  <Search className="w-3 h-3" />
-                  <span>搜老师</span>
-                  {searchMode === 'search' && (
-                    <motion.div
-                      layoutId="searchModePill"
-                      className="absolute inset-0 bg-indigo-600 rounded-lg -z-10 shadow-xs"
-                      transition={{ type: 'spring', stiffness: 450, damping: 32 }}
-                    />
-                  )}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setSearchMode('ai')}
-                  className={`relative z-10 px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors ${
-                    searchMode === 'ai' ? 'text-white' : 'text-gray-600 hover:text-gray-900'
-                  }`}
-                >
-                  <Sparkles className="w-3 h-3" />
-                  <span>AI 问答</span>
-                  {searchMode === 'ai' && (
-                    <motion.div
-                      layoutId="searchModePill"
-                      className="absolute inset-0 bg-indigo-600 rounded-lg -z-10 shadow-xs"
-                      transition={{ type: 'spring', stiffness: 450, damping: 32 }}
-                    />
-                  )}
-                </button>
-              </div>
-
-              {/* Right icons like Quark's sliders / volume / search */}
-              <div className="flex items-center gap-1.5 text-gray-400">
-                <motion.button
-                  type="button"
-                  whileTap={{ scale: 0.88 }}
-                  onClick={() => onOpenRecommend()}
-                  title="智能选课推荐"
-                  className="p-1.5 rounded-full hover:bg-gray-100 hover:text-gray-700 transition-colors"
-                >
-                  <Sliders className="w-4 h-4" />
-                </motion.button>
-                <motion.button
-                  type="button"
-                  whileTap={{ scale: 0.88 }}
-                  onClick={() => onOpenAiChat('有哪些平时很少点名、给分还好的神仙老师？')}
-                  title="快捷提问"
-                  className="p-1.5 rounded-full hover:bg-gray-100 hover:text-gray-700 transition-colors"
-                >
-                  <Volume2 className="w-4 h-4" />
-                </motion.button>
-                <motion.button
-                  type="submit"
-                  whileTap={{ scale: 0.9 }}
-                  whileHover={{ scale: 1.05 }}
-                  className="p-1.5 rounded-full bg-indigo-600 text-white shadow-xs"
-                >
-                  <Search className="w-4 h-4" />
-                </motion.button>
-              </div>
-            </div>
-          </form>
-
-          {/* Quick prompt suggestions chips underneath */}
-          <div className="flex flex-wrap gap-1.5 pt-2.5 mt-2 border-t border-gray-50">
-            <motion.button
-              whileTap={{ scale: 0.93 }}
-              onClick={() => handleQuickPromptClick('高等数学哪位老师给分松？', 'ai')}
-              className="text-2xs px-2.5 py-1 bg-gray-50 hover:bg-indigo-50 hover:text-indigo-600 text-gray-600 rounded-full transition-colors"
-            >
-              高数哪位老师给分松？
-            </motion.button>
-            <motion.button
-              whileTap={{ scale: 0.93 }}
-              onClick={() => handleQuickPromptClick('高等数学 (I)', 'recommend')}
-              className="text-2xs px-2.5 py-1 bg-gray-50 hover:bg-indigo-50 hover:text-indigo-600 text-gray-600 rounded-full transition-colors"
-            >
-              高数偏好推荐
-            </motion.button>
-            <motion.button
-              whileTap={{ scale: 0.93 }}
-              onClick={() => handleQuickPromptClick('不点名', 'search')}
-              className="text-2xs px-2.5 py-1 bg-gray-50 hover:bg-indigo-50 hover:text-indigo-600 text-gray-600 rounded-full transition-colors"
-            >
-              从不点名神仙老师
-            </motion.button>
-          </div>
-        </div>
-
-        {/* Quick Review Button below search area */}
-        <div className="mt-4 flex justify-center">
-          <motion.button
-            type="button"
-            id="home-quick-review-btn"
-            whileTap={{ scale: 0.94 }}
-            whileHover={{ scale: 1.03 }}
-            onClick={onOpenReview}
-            className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-indigo-600 to-indigo-700 text-white rounded-full shadow-md shadow-indigo-200/70 hover:shadow-lg hover:shadow-indigo-300/80 transition-all text-xs font-semibold"
-          >
-            <PenLine className="w-3.5 h-3.5" />
-            <span>快速评价</span>
-            <span className="text-3xs bg-white/20 px-1.5 py-0.5 rounded-full text-indigo-50 font-normal">
-              +20积分
-            </span>
-          </motion.button>
-        </div>
+      {/* 2. 品牌 */}
+      <div className="flex flex-col items-center justify-center mt-[17dvh] mb-8 select-none">
+        <h1 className="text-4xl font-extrabold tracking-tight text-gray-950 font-sans">交大活水</h1>
+        <p className="text-xs text-gray-400 mt-1.5 tracking-wide">交大属教师评价 · 校园智能助手</p>
       </div>
 
-      {/* 3. Subtle bottom hint */}
-      <div className="text-2xs text-gray-400 text-center pb-2 select-none">
-        底部点击【服务】进入全校功能中心与专区
+      {onOpenNotice && <div className="w-full mb-4"><SiteNoticeBanner onOpen={onOpenNotice} /></div>}
+
+      <div className="w-full min-h-18 flex items-center gap-2 rounded-[1.75rem] border border-gray-200/90 bg-white p-3 shadow-[0_6px_24px_rgb(0,0,0,0.05)]">
+        <button id="mobile-home-search-card" type="button" onClick={onOpenSearch}
+          className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-2xl px-1 text-left text-sm text-gray-500 hover:bg-slate-50">
+          <Search className="size-5 shrink-0 text-indigo-600" aria-hidden="true" />
+          <span>搜索老师、课程或标签，如高数、不点名</span>
+        </button>
+        <button type="button" onClick={event => onOpenAi(event.currentTarget)}
+          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-indigo-50 px-3 text-xs font-semibold text-indigo-700 hover:bg-indigo-100">
+          <Sparkles className="size-4" aria-hidden="true" />问 AI
+        </button>
+      </div>
+
+      {/* 4. 第一排：核心功能（线条图标） */}
+      <div className="w-full grid grid-cols-3 gap-1 mt-8">
+        {mainActions.map(({ id, label, icon: Icon, onClick, badge }) => (
+          <motion.button
+            key={id}
+            type="button"
+            onClick={onClick}
+            whileTap={{ scale: 0.9 }}
+            className="flex flex-col items-center gap-2.5 py-1 cursor-pointer"
+          >
+            <div className="relative">
+              <Icon className="w-7 h-7 text-gray-800 stroke-[1.5]" />
+              {badge && (
+                <span className="absolute -top-1.5 -right-4 px-1 rounded-full bg-amber-100 text-amber-700 text-4xs font-bold leading-4">
+                  {badge}
+                </span>
+              )}
+            </div>
+            <span className="text-xs text-gray-700 text-center leading-tight">{label}</span>
+          </motion.button>
+        ))}
+      </div>
+
+      {/* 5. 第二排：校园专区（彩色图标） */}
+      <div className="w-full grid grid-cols-4 gap-1 mt-6">
+        {campusActions.map(({ id, label, icon: Icon, gradient, shadow, onClick }) => (
+          <motion.button
+            key={id}
+            type="button"
+            onClick={onClick}
+            whileTap={{ scale: 0.9 }}
+            className="flex flex-col items-center gap-2 py-1 cursor-pointer"
+          >
+            <div className={`w-12 h-12 rounded-full bg-gradient-to-b ${gradient} text-white shadow-md ${shadow} flex items-center justify-center`}>
+              <Icon className="w-6 h-6 stroke-[2]" />
+            </div>
+            <span className="text-xs text-gray-700">{label}</span>
+          </motion.button>
+        ))}
       </div>
     </div>
   );
