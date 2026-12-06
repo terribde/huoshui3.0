@@ -188,14 +188,18 @@ export interface Notice {
   title: string;
   /** YYYY-MM-DD */
   publishedOn: string;
-  /** 教务网分类代码，如 jxyx、jsfz */
-  categories: string[];
+  sourceName: string;
+}
+
+export interface NoticeSource {
+  code: string;
+  name: string;
 }
 
 export interface NoticeQuery {
   query?: string;
-  /** 'all' 或 NOTICE_CATEGORIES 中的代码 */
-  category?: string;
+  /** 归档站来源代码，'all' 表示全部学院和教务单位。 */
+  source?: string;
   page?: number;
   pageSize?: number;
 }

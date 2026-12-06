@@ -82,7 +82,7 @@ export const ExperienceGuideModal: React.FC<ExperienceGuideModalProps> = ({
               activeTab === 'notices' ? 'text-indigo-600' : 'text-gray-500 hover:text-gray-800'
             }`}
           >
-            教务网公开通知
+            教务通知
             {activeTab === 'notices' && (
               <motion.div
                 layoutId="guideTabLine"

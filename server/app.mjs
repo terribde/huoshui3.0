@@ -3,7 +3,7 @@ import express from 'express';
 import { mountAnalytics, normalizeVisitorId } from './analytics.mjs';
 import { pagination, teacherOptions, teacherPage, reviewPage } from './data.mjs';
 import { timetableOptions, timetableRecommendations, teacherSections } from './timetable.mjs';
-import { noticeOptions, createNoticeReader } from './notices.mjs';
+import { noticeOptions, noticeSources, createNoticeReader } from './notices.mjs';
 
 const asyncRoute = fn => (req, res, next) => Promise.resolve(fn(req, res)).catch(next);
 const httpError = (status, message) => Object.assign(new Error(message), { status });
@@ -97,6 +97,10 @@ export function createApp({ cache, authClient, userClient, analytics, analyticsT
     catch (error) { throw httpError(400, error.message); }
     const result = await cache.reviews(teacherId);
     res.set('X-Cache', result.cache).json({ data: reviewPage(result.rows, options) });
+  }));
+
+  app.get('/api/notices/sources', asyncRoute(async (_req, res) => {
+    res.json({ data: await noticeSources(authClient) });
   }));
 
   app.get('/api/notices', asyncRoute(async (req, res) => {

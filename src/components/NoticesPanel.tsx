@@ -1,28 +1,26 @@
 import React, { useState } from 'react';
 import { ExternalLink, Search } from 'lucide-react';
 import { usePagedQuery } from '../hooks/usePagedQuery';
-import { NOTICE_CATEGORIES, noticeService } from '../services/noticeService';
+import { noticeService } from '../services/noticeService';
 import { Pagination, PageFeedback } from './Pagination';
 import type { Notice } from '../types';
 
 const PAGE_SIZE = 10;
-const categoryName = (code: string) => NOTICE_CATEGORIES.find(item => item.code === code)?.name;
 
-/** 教务网「通知公告」列表：分类筛选 + 标题搜索 + 分页，点击在新标签页打开教务网原文。 */
 export const NoticesPanel: React.FC = () => {
-  const [category, setCategory] = useState('all');
+  const [source, setSource] = useState('all');
   const [keyword, setKeyword] = useState('');
-  const key = JSON.stringify([category, keyword.trim()]);
+  const sources = usePagedQuery('notice-sources', (_page, signal) => noticeService.getSources(signal), true, 0, 300_000);
   const notices = usePagedQuery<Notice>(
-    key,
-    (page, signal) => noticeService.getNoticesPage({ category, query: keyword, page, pageSize: PAGE_SIZE }, signal),
+    JSON.stringify(['notices', source, keyword.trim()]),
+    (page, signal) => noticeService.getNoticesPage({ source, query: keyword, page, pageSize: PAGE_SIZE }, signal),
     true, 0, 60_000,
   );
 
   return (
     <div className="space-y-3">
       <div className="p-3 bg-emerald-50 rounded-2xl border border-emerald-200 text-xs text-emerald-800">
-        来自西南交通大学本科生院官网「通知公告」，每小时自动同步。点击标题跳转到官网查看原文。
+        来源：SWJTU 新闻归档。点击通知查看归档原文。
       </div>
 
       <div className="relative flex items-center">
@@ -38,23 +36,24 @@ export const NoticesPanel: React.FC = () => {
         />
       </div>
 
-      <div className="flex flex-wrap gap-1.5" role="group" aria-label="通知分类">
-        {NOTICE_CATEGORIES.map(item => (
-          <button
-            key={item.code}
-            type="button"
-            aria-pressed={category === item.code}
-            onClick={() => setCategory(item.code)}
-            className={`px-2.5 py-1 rounded-full text-2xs font-semibold border transition-colors cursor-pointer ${
-              category === item.code
-                ? 'bg-emerald-600 border-emerald-600 text-white'
-                : 'bg-white border-gray-200 text-gray-600 hover:border-emerald-300 hover:text-emerald-700'
-            }`}
-          >
-            {item.name}
-          </button>
-        ))}
-      </div>
+      <label className="flex items-center gap-2 text-xs text-gray-700">
+        <span className="shrink-0 font-semibold">按学院筛选</span>
+        <select
+          value={source}
+          onChange={event => setSource(event.target.value)}
+          className="min-h-10 min-w-0 flex-1 rounded-xl border border-gray-200 bg-white px-3"
+        >
+          <option value="all">全部学院及教务单位</option>
+          {sources.items.map(item => <option key={item.code} value={item.code}>{item.name}</option>)}
+        </select>
+      </label>
+      {sources.loading && !sources.items.length && <p role="status" className="text-xs text-gray-500">正在加载学院列表…</p>}
+      {sources.error && (
+        <p role="alert" className="text-xs text-rose-700">
+          学院列表加载失败。
+          <button type="button" className="ml-1 underline" onClick={sources.reload}>重试</button>
+        </p>
+      )}
 
       <PageFeedback loading={notices.loading && notices.items.length === 0} error={notices.error} onRetry={notices.reload} />
 
@@ -77,11 +76,9 @@ export const NoticesPanel: React.FC = () => {
               </span>
               <span className="flex flex-wrap items-center gap-1.5 text-3xs text-gray-400">
                 <time dateTime={item.publishedOn}>{item.publishedOn.replace(/-/g, '/')}</time>
-                {item.categories.map(code => categoryName(code) && (
-                  <span key={code} className="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-semibold">
-                    {categoryName(code)}
-                  </span>
-                ))}
+                <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-semibold">
+                  {item.sourceName}
+                </span>
               </span>
             </a>
           </li>

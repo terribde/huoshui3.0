@@ -1,18 +1,13 @@
 import { pagination } from './data.mjs';
 
-// 分类代码与教务网 /tzgg/<代码>.htm 一致；"all" 表示不筛选。
-export const NOTICE_CATEGORIES = Object.freeze({
-  jxyx: '教学运行', jxjs: '教学建设', jsfz: '教师发展', tsjy: '通识教育', sjjx: '实践教学',
-  syjx: '实验教学', cxcy: '创新创业', zljs: '质量建设', glgd: '管理规定',
-});
-export const NOTICE_SELECT = 'id,url,title,published_on,categories';
+const NOTICE_SELECT = 'id,url,title,published_on,notice_sources(name)';
 
 export function noticeOptions(query) {
   const options = { ...pagination(query), query: String(query.query ?? '').trim(),
-    category: String(query.category ?? 'all') };
+    source: query.source ?? 'all' };
   if (options.query.length > 100) throw new Error('Invalid notice filter');
-  if (options.category !== 'all' && !Object.hasOwn(NOTICE_CATEGORIES, options.category)) {
-    throw new Error('Invalid notice category');
+  if (typeof options.source !== 'string' || !/^[a-z0-9][a-z0-9_-]{0,63}$/.test(options.source)) {
+    throw new Error('Invalid notice source');
   }
   return options;
 }
@@ -20,14 +15,21 @@ export function noticeOptions(query) {
 // ilike 中 % _ \ 有特殊含义，用户输入按普通字符处理。
 const escapeLike = text => text.replace(/[\\%_]/g, char => `\\${char}`);
 
-export function publicNotice(row) {
+function publicNotice(row) {
   return { id: row.id, url: row.url, title: row.title, published_on: row.published_on,
-    categories: Array.isArray(row.categories) ? row.categories : [] };
+    source_name: row.notice_sources.name };
 }
 
-export async function noticePage(client, { page, pageSize, query, category }) {
-  let request = client.from('notices').select(NOTICE_SELECT, { count: 'exact' });
-  if (category !== 'all') request = request.contains('categories', [category]);
+export async function noticeSources(client) {
+  const { data, error } = await client.from('notice_sources').select('code,name').order('name');
+  if (error) throw new Error(error.message);
+  if (!Array.isArray(data)) throw new Error('Incomplete source directory response');
+  return data;
+}
+
+export async function noticePage(client, { page, pageSize, query, source }) {
+  let request = client.from('campus_notices').select(NOTICE_SELECT, { count: 'exact' });
+  if (source !== 'all') request = request.eq('source_code', source);
   if (query) request = request.ilike('title', `%${escapeLike(query)}%`);
   const from = page * pageSize;
   const { data, error, count } = await request
@@ -35,7 +37,7 @@ export async function noticePage(client, { page, pageSize, query, category }) {
     .range(from, from + pageSize - 1);
   if (error) {
     // PostgREST 对超出总数的偏移返回 PGRST103；这是请求问题，不是服务故障。
-    if (error.code === 'PGRST103') throw Object.assign(new Error('Page out of range'), { status: 400 });
+    if (error.code === 'PGRST103') return { items: [], total: 0 };
     throw new Error(error.message);
   }
   if (!Array.isArray(data) || !Number.isSafeInteger(count)) throw new Error('Incomplete database response');
@@ -46,7 +48,7 @@ export async function noticePage(client, { page, pageSize, query, category }) {
 export function createNoticeReader(client, { ttlMs = 60000, maxEntries = 200, now = Date.now } = {}) {
   const entries = new Map();
   return async function readNotices(options) {
-    const key = JSON.stringify([options.page, options.pageSize, options.query, options.category]);
+    const key = JSON.stringify([options.page, options.pageSize, options.query, options.source]);
     const hit = entries.get(key);
     if (hit && now() - hit.at < ttlMs) return { cache: 'HIT', data: hit.data };
     const data = await noticePage(client, options);

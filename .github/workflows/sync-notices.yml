@@ -1,15 +1,15 @@
 name: Sync notices
 
-# 每小时（UTC 第 17 分钟）增量抓取一次教务通知；也可在 Actions 页面手动运行，勾选 full 做全量抓取。
+# 每小时补齐最近 7 天。手动运行时可指定回填范围。
 on:
   schedule:
     - cron: '17 * * * *'
   workflow_dispatch:
     inputs:
-      full:
-        description: '全量抓取（首次运行时勾选）'
-        type: boolean
-        default: false
+      days:
+        description: '同步最近多少天（1–365，含今天）'
+        type: number
+        default: 90
 
 permissions:
   contents: read
@@ -38,5 +38,5 @@ jobs:
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
           CRAWLER_EMAIL: ${{ secrets.CRAWLER_EMAIL }}
           CRAWLER_PASSWORD: ${{ secrets.CRAWLER_PASSWORD }}
-          FULL: ${{ github.event.inputs.full == 'true' && '--full' || '' }}
-        run: python scripts/notices/fetch_notices.py $FULL
+          NOTICE_DAYS: ${{ inputs.days || 7 }}
+        run: python scripts/notices/fetch_notices.py --days "$NOTICE_DAYS"
