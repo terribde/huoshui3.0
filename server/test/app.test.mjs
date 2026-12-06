@@ -11,6 +11,7 @@ async function fixture(t) {
       id: 's', courseName: 'Calculus', campus: '犀浦校区', meetings: [{ id: 'm', teacherId: 't', weekday: 1 }],
     }] }; },
     teachers: async () => ({ cache: 'HIT', rows: [{ id: 't', name: 'Teacher', overall_score: 4 }] }),
+    teacher: async id => ({ cache: 'HIT', row: id === 't' ? { id, name: 'Teacher', overall_score: 4 } : null }),
     reviews: async () => ({ cache: 'HIT', rows: [{ id: 'r', teacher_id: 't', status: 'approved', created_at: '2026-01-01' }] }),
     mutate: operation => operation(), changedReview: async (...args) => { calls.push(['refresh', ...args]); },
   };
@@ -70,6 +71,10 @@ test('public reads use cache while privileged routes reject absent or invalid se
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('x-cache'), 'HIT');
   assert.equal((await response.json()).data.total, 1);
+  const detail = await f.request('/api/teachers/t');
+  assert.equal(detail.headers.get('x-cache'), 'HIT');
+  assert.deepEqual(await detail.json(), { data: { id: 't', name: 'Teacher', overall_score: 4 } });
+  assert.deepEqual(await (await f.request('/api/teachers/unknown')).json(), { data: null });
   assert.equal((await f.request('/api/reviews/r/approve', undefined, 'POST')).status, 401);
   assert.equal((await f.request('/api/reviews/r/approve', 'invalid', 'POST')).status, 401);
   assert.equal(f.calls.length, 0);

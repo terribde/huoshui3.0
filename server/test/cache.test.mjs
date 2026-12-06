@@ -13,8 +13,13 @@ class MemoryRedis {
   async rename(from, to) { this.ready(); this.data.set(to, this.data.get(from)); this.data.delete(from); }
   async del(...keys) { this.ready(); keys.forEach(key => this.data.delete(key)); }
   async scan() { this.ready(); return ['0', [...this.data.keys()].filter(k => k.includes('reviews:'))]; }
-  async eval(_script, _count, ...args) {
+  async eval(_script, keyCount, ...args) {
     this.ready();
+    if (keyCount === 1) {
+      const [key, id] = args;
+      const hash = this.data.get(key);
+      return [Number(Boolean(hash?.__meta)), hash?.[id] ?? null];
+    }
     const [key1, key2, id1, value1, id2, value2] = args;
     for (const [key, id, value] of [[key1, id1, value1], [key2, id2, value2]]) {
       const hash = this.data.get(key);
@@ -39,6 +44,24 @@ function setup() {
   const cache = new CatalogCache(redis, source, { logger: { warn() {}, info() {} } });
   return { cache, redis, source, setTeachers: rows => { teachers = rows; }, setReviews: rows => { reviews = rows; }, counts: () => ({ fullTeacherReads, reviewReads }) };
 }
+
+test('teacher detail reads a single field on hits and keeps snapshot fallback', async () => {
+  const s = setup();
+  await s.redis.hset(s.cache.teacherKey, { t: JSON.stringify({ id: 't', review_count: 99 }) });
+  assert.deepEqual(await s.cache.teacher('t'), { row: { id: 't', review_count: 1 }, cache: 'MISS' });
+
+  const hgetall = s.redis.hgetall.bind(s.redis);
+  let fullHashReads = 0;
+  s.redis.hgetall = key => { fullHashReads++; return hgetall(key); };
+  assert.deepEqual(await s.cache.teacher('t'), { row: { id: 't', review_count: 1 }, cache: 'HIT' });
+  assert.deepEqual(await s.cache.teacher('unknown'), { row: null, cache: 'HIT' });
+  assert.equal(fullHashReads, 0);
+  assert.equal(s.counts().fullTeacherReads, 1);
+
+  s.redis.offline = true;
+  s.setTeachers([{ id: 't', review_count: 2 }]);
+  assert.deepEqual(await s.cache.teacher('t'), { row: { id: 't', review_count: 2 }, cache: 'BYPASS' });
+});
 
 test('term snapshots refresh after a term switch and cold timetable loads coalesce or bypass Redis', async () => {
   const s = setup();
