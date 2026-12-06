@@ -7,13 +7,11 @@ export type NavTab = 'home' | 'search' | 'recommend' | 'profile';
 interface BottomNavProps {
   currentTab: NavTab;
   onTabChange: (tab: NavTab) => void;
-  userPoints: number;
 }
 
 export const BottomNav: React.FC<BottomNavProps> = ({
   currentTab,
   onTabChange,
-  userPoints,
 }) => {
   const tabs: { id: NavTab; label: string; icon: React.FC<{ className?: string }> }[] = [
     { id: 'home', label: '首页', icon: BookOpen },
@@ -23,11 +21,12 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   ];
 
   return (
-    <div 
-      id="quark-bottom-nav" 
+    <nav
+      aria-label="主导航"
+      id="quark-bottom-nav"
       className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-gray-200/70 shadow-[0_-4px_20px_rgba(0,0,0,0.04)]"
     >
-      <div className="max-w-md mx-auto px-4 h-16 flex items-center justify-between">
+      <div className="max-w-md mx-auto px-2 h-16 grid grid-cols-4 place-items-center">
         {tabs.map((tab) => {
           const isActive = currentTab === tab.id;
           const IconComponent = tab.icon;
@@ -36,11 +35,12 @@ export const BottomNav: React.FC<BottomNavProps> = ({
             <motion.button
               key={tab.id}
               id={`bottom-tab-${tab.id}`}
+              aria-current={isActive ? 'page' : undefined}
               onClick={() => onTabChange(tab.id)}
               whileTap={{ scale: 0.86 }}
               whileHover={{ scale: 1.05 }}
               transition={{ type: 'spring', stiffness: 400, damping: 20 }}
-              className={`flex flex-col items-center justify-center gap-1 transition-colors relative py-1 px-2.5 rounded-xl ${
+              className={`flex flex-col items-center justify-center gap-1 transition-colors relative min-h-11 w-full py-1 rounded-xl ${
                 isActive ? 'text-gray-950 font-bold' : 'text-gray-400 hover:text-gray-600'
               }`}
             >
@@ -63,6 +63,6 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           );
         })}
       </div>
-    </div>
+    </nav>
   );
 };

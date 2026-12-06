@@ -607,6 +607,35 @@ export const DesktopUserProfile: React.FC<DesktopUserProfileProps> = ({
           </div>
         </div>
       </div>
+
+      {/* 网站备案信息 */}
+      <footer className="flex flex-wrap items-center justify-center gap-2 py-4 text-xs text-gray-400">
+        <a
+          href="https://beian.miit.gov.cn/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="hover:text-indigo-600 transition-colors"
+        >
+          晋ICP备2026014603号-1
+        </a>
+
+        <span>|</span>
+
+        <a
+          href="https://beian.mps.gov.cn/#/query/webSearch?code=14010602111362"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center gap-1 hover:text-indigo-600 transition-colors"
+        >
+          <img
+            src="/beian.png"
+            alt="公安备案"
+            className="w-4 h-4"
+          />
+          晋公网安备14010602111362号
+        </a>
+      </footer>
+
     </div>
   );
 };

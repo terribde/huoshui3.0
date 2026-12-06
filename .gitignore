@@ -21,3 +21,12 @@ schule2026-2027-1/supabase-web-import/
 # from its own .env and is never deployed.
 local-console/
 local-console.zip
+
+# Private survey databases and sidecars
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+
+# Personal scratch page and the AstrBot plugin, kept out of this repository.
+雪地骑大象.html
+plugins/

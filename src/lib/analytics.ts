@@ -1,6 +1,6 @@
 let started = false;
 let browserId: string | null = null;
-function visitor() {
+export function getAnalyticsVisitorId() {
   if (browserId) return browserId;
   try { const stored = localStorage.getItem(storageKey); if (stored && uuid.test(stored)) browserId = stored; } catch {}
   if (!browserId) { browserId = randomId(); try { localStorage.setItem(storageKey, browserId); } catch {} }
@@ -18,7 +18,7 @@ export function startVisitTracking() {
   window.__swjtuVisitTrackingStarted = true;
   const record = async () => {
     try {
-      const visitorId = visitor();
+      const visitorId = getAnalyticsVisitorId();
       // Metrics are best-effort; failure must never interfere with the website.
       await fetch('/api/analytics/visit', { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ eventId: randomId(), visitorId }), keepalive: true,

@@ -1,10 +1,9 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { SiteNoticeBanner } from '../AgentNoticeModal';
 import {
   Search,
   Sparkles,
   Sliders,
-  Bot,
   Flame,
   PenLine,
   Coins,
@@ -14,15 +13,13 @@ import {
 } from 'lucide-react';
 import { motion } from 'motion/react';
 
-type HubMode = 'search' | 'ai';
-
 interface MobileQuarkHomeProps {
   onOpenNotice?: () => void;
   currentUser?: any | null;
   onOpenAuth?: (mode?: 'login' | 'register') => void;
   userPoints: number;
-  /** 点击搜索卡片：进入「搜索 / AI 问答」合并页，并停在当前选中的标签 */
-  onOpenSearchHub: (mode: HubMode) => void;
+  onOpenSearch: () => void;
+  onOpenAi: (button: HTMLButtonElement) => void;
   /** 打开「本学期热门好评教师」全屏页面 */
   onOpenHotTeachers: () => void;
   onOpenRecommend: () => void;
@@ -36,7 +33,8 @@ export const MobileQuarkHome: React.FC<MobileQuarkHomeProps> = ({
   currentUser,
   onOpenAuth,
   userPoints,
-  onOpenSearchHub,
+  onOpenSearch,
+  onOpenAi,
   onOpenHotTeachers,
   onOpenRecommend,
   onOpenPoints,
@@ -44,13 +42,11 @@ export const MobileQuarkHome: React.FC<MobileQuarkHomeProps> = ({
   onOpenExperienceModal,
 }) => {
   const isLoggedIn = Boolean(currentUser);
-  const [mode, setMode] = useState<HubMode>('search');
 
   // 第一排：线条图标（对标夸克「AI 生图 / AI 写作 …」）
   const mainActions = [
     { id: 'hot', label: '热门好评教师', icon: Flame, onClick: onOpenHotTeachers },
     { id: 'recommend', label: '智能选课', icon: Sliders, onClick: onOpenRecommend },
-    { id: 'ai', label: 'AI 问答', icon: Bot, onClick: () => onOpenSearchHub('ai') },
     { id: 'review', label: '写评价', icon: PenLine, onClick: onOpenReview, badge: '+20' },
   ];
 
@@ -96,56 +92,20 @@ export const MobileQuarkHome: React.FC<MobileQuarkHomeProps> = ({
 
       {onOpenNotice && <div className="w-full mb-4"><SiteNoticeBanner onOpen={onOpenNotice} /></div>}
 
-      {/* 3. 夸克式大搜索卡片：点击进入搜索 / AI 问答页面 */}
-      <div
-        id="mobile-home-search-card"
-        role="button"
-        tabIndex={0}
-        aria-label="搜索"
-        onClick={() => onOpenSearchHub(mode)}
-        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpenSearchHub(mode); } }}
-        className="w-full min-h-[8.5rem] p-4 flex flex-col justify-between bg-white rounded-[1.75rem] border border-gray-200/90 shadow-[0_6px_24px_rgb(0,0,0,0.05)] cursor-text active:scale-[0.99] transition-transform"
-      >
-        <p className="text-base text-gray-300 leading-snug">
-          {mode === 'search' ? '搜索老师、课程或标签，如：高数、不点名' : '向 AI 提问选课、学习方法等问题'}
-        </p>
-
-        <div className="flex items-center justify-between mt-4">
-          <div className="flex items-center gap-2">
-            {([
-              { id: 'search', label: '搜索', icon: Search },
-              { id: 'ai', label: 'AI 问答', icon: Sparkles },
-            ] as const).map(({ id, label, icon: Icon }) => (
-              <button
-                key={id}
-                type="button"
-                aria-pressed={mode === id}
-                onClick={(e) => { e.stopPropagation(); setMode(id); }}
-                className={`h-9 px-3 rounded-full flex items-center gap-1.5 text-xs font-semibold transition-colors cursor-pointer ${
-                  mode === id
-                    ? 'bg-indigo-50 text-indigo-700 border border-indigo-200'
-                    : 'bg-gray-50 text-gray-500 border border-transparent hover:bg-gray-100'
-                }`}
-              >
-                <Icon className="w-4 h-4" />
-                <span>{label}</span>
-              </button>
-            ))}
-          </div>
-
-          <button
-            type="button"
-            aria-label="开始搜索"
-            onClick={(e) => { e.stopPropagation(); onOpenSearchHub(mode); }}
-            className="w-9 h-9 rounded-full bg-indigo-600 text-white flex items-center justify-center shadow-xs active:scale-90 transition-transform cursor-pointer"
-          >
-            <Search className="w-4 h-4" />
-          </button>
-        </div>
+      <div className="w-full min-h-18 flex items-center gap-2 rounded-[1.75rem] border border-gray-200/90 bg-white p-3 shadow-[0_6px_24px_rgb(0,0,0,0.05)]">
+        <button id="mobile-home-search-card" type="button" onClick={onOpenSearch}
+          className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-2xl px-1 text-left text-sm text-gray-500 hover:bg-slate-50">
+          <Search className="size-5 shrink-0 text-indigo-600" aria-hidden="true" />
+          <span>搜索老师、课程或标签，如高数、不点名</span>
+        </button>
+        <button type="button" onClick={event => onOpenAi(event.currentTarget)}
+          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-indigo-50 px-3 text-xs font-semibold text-indigo-700 hover:bg-indigo-100">
+          <Sparkles className="size-4" aria-hidden="true" />问 AI
+        </button>
       </div>
 
       {/* 4. 第一排：核心功能（线条图标） */}
-      <div className="w-full grid grid-cols-4 gap-1 mt-8">
+      <div className="w-full grid grid-cols-3 gap-1 mt-8">
         {mainActions.map(({ id, label, icon: Icon, onClick, badge }) => (
           <motion.button
             key={id}
