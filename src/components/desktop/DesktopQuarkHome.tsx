@@ -28,6 +28,7 @@ interface DesktopQuarkHomeProps {
   userPoints: number;
   onOpenSearch: (query?: string) => void;
   onOpenRecommend: (course?: string) => void;
+  onOpenJwAssistant?: () => void;
   onOpenAiChat: (button: HTMLButtonElement, initialPrompt?: string) => void;
   onOpenReview: (teacher?: Teacher) => void;
   onOpenPoints: () => void;
@@ -44,6 +45,7 @@ export const DesktopQuarkHome: React.FC<DesktopQuarkHomeProps> = ({
   userPoints,
   onOpenSearch,
   onOpenRecommend,
+  onOpenJwAssistant,
   onOpenAiChat,
   onOpenReview,
   onOpenPoints,
@@ -133,7 +135,7 @@ export const DesktopQuarkHome: React.FC<DesktopQuarkHomeProps> = ({
       </div>
 
       {/* 4. Core Feature Cards */}
-      <div className="w-full grid grid-cols-3 gap-3.5 mb-4">
+      <div className={`w-full grid ${onOpenJwAssistant ? 'grid-cols-2 xl:grid-cols-4' : 'grid-cols-3'} gap-3.5 mb-4`}>
         {/* 1. 找老师 */}
         <button
           onClick={() => onOpenSearch()}
@@ -175,6 +177,18 @@ export const DesktopQuarkHome: React.FC<DesktopQuarkHomeProps> = ({
             <span className="text-2xs text-gray-400 mt-0.5 block">打分赚 +20 积分</span>
           </div>
         </button>
+        {onOpenJwAssistant && (
+          <button type="button" onClick={onOpenJwAssistant}
+            className="flex items-center gap-3 rounded-2xl border border-gray-100 bg-white p-3.5 text-left transition-colors hover:border-violet-200 group">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-violet-50 text-violet-700 transition-colors group-hover:bg-violet-600 group-hover:text-white">
+              <GraduationCap className="size-5 stroke-[1.8]" aria-hidden="true" />
+            </span>
+            <span>
+              <span className="block text-sm font-bold text-gray-800 group-hover:text-violet-600">教务助手</span>
+              <span className="mt-0.5 block text-2xs text-gray-500">查课表 · 查成绩 · 教务选课</span>
+            </span>
+          </button>
+        )}
       </div>
 
       {/* 5. Row 2: 4 Colorful App Badges (Desktop 4-Column Grid) */}

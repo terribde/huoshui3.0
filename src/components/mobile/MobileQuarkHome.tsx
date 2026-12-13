@@ -23,6 +23,7 @@ interface MobileQuarkHomeProps {
   /** 打开「本学期热门好评教师」全屏页面 */
   onOpenHotTeachers: () => void;
   onOpenRecommend: () => void;
+  onOpenJwAssistant?: () => void;
   onOpenPoints: () => void;
   onOpenReview: () => void;
   onOpenExperienceModal: (tab?: 'guides' | 'notices' | 'history') => void;
@@ -37,6 +38,7 @@ export const MobileQuarkHome: React.FC<MobileQuarkHomeProps> = ({
   onOpenAi,
   onOpenHotTeachers,
   onOpenRecommend,
+  onOpenJwAssistant,
   onOpenPoints,
   onOpenReview,
   onOpenExperienceModal,
@@ -48,6 +50,7 @@ export const MobileQuarkHome: React.FC<MobileQuarkHomeProps> = ({
     { id: 'hot', label: '热门好评教师', icon: Flame, onClick: onOpenHotTeachers },
     { id: 'recommend', label: '智能选课', icon: Sliders, onClick: onOpenRecommend },
     { id: 'review', label: '写评价', icon: PenLine, onClick: onOpenReview, badge: '+20' },
+    ...(onOpenJwAssistant ? [{ id: 'jw', label: '教务助手', icon: GraduationCap, onClick: onOpenJwAssistant, badge: undefined }] : []),
   ];
 
   // 第二排：彩色图标（对标夸克「扫描王 / 学习 / 日报 …」）
@@ -105,7 +108,7 @@ export const MobileQuarkHome: React.FC<MobileQuarkHomeProps> = ({
       </div>
 
       {/* 4. 第一排：核心功能（线条图标） */}
-      <div className="w-full grid grid-cols-3 gap-1 mt-8">
+      <div className={`w-full grid ${onOpenJwAssistant ? 'grid-cols-4' : 'grid-cols-3'} gap-1 mt-8`}>
         {mainActions.map(({ id, label, icon: Icon, onClick, badge }) => (
           <motion.button
             key={id}

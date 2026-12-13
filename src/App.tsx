@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect, useCallback, useRef, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useCallback, useRef, lazy, Suspense } from 'react';
 import { Teacher, Review, UserPointTransaction } from './types';
 import { INITIAL_TEACHERS, INITIAL_REVIEWS } from './data/mockTeachers';
 import { supabaseService } from './services/supabaseService';
@@ -25,7 +25,10 @@ import { DesktopTeacherSearch } from './components/desktop/DesktopTeacherSearch'
 // Shared Functional Components
 import { CourseRecommend } from './components/CourseRecommend';
 import { AgentNoticeModal } from './components/AgentNoticeModal';
+import { readSiteFuturePollStatus } from './components/SiteFuturePoll';
 import { clearPagedQueryCache } from './hooks/usePagedQuery';
+import { closeJwAccess, type JwDestination } from './lib/jwAssistant';
+import type { AuthModalMode } from './components/AuthModal';
 
 // Keep the startup announcement available immediately; load other dialogs on demand.
 const TeacherDetailModal = lazy(() => import('./components/TeacherDetailModal').then(m => ({ default: m.TeacherDetailModal })));
@@ -34,6 +37,7 @@ const ReviewModal = lazy(() => import('./components/ReviewModal').then(m => ({ d
 const UserPointsModal = lazy(() => import('./components/UserPointsModal').then(m => ({ default: m.UserPointsModal })));
 const ExperienceGuideModal = lazy(() => import('./components/ExperienceGuideModal').then(m => ({ default: m.ExperienceGuideModal })));
 const AuthModal = lazy(() => import('./components/AuthModal').then(m => ({ default: m.AuthModal })));
+const JwAssistantModal = lazy(() => import('./components/JwAssistantModal').then(m => ({ default: m.JwAssistantModal })));
 const AdminAuditModal = lazy(() => import('./components/AdminAuditModal').then(m => ({ default: m.AdminAuditModal })));
 
 // Modals are user-triggered, so the split chunk normally arrives immediately.
@@ -60,13 +64,41 @@ import { TAB_VIEW_MOTION, MOBILE_SUBPAGE_MOTION } from './lib/motion';
 
 const isAiPath = () => /^\/ai\/?$/.test(window.location.pathname);
 
+function getRequestedAuthMode() {
+  const mode = new URLSearchParams(window.location.search).get('auth');
+  return mode === 'login' || mode === 'forgot' ? mode : null;
+}
+
 export default function App() {
   // Current logged in user via Supabase Auth
   const [currentUser, setCurrentUser] = useState<any | null>(null);
   const [authReady, setAuthReady] = useState(!isSupabaseConfigured);
   const [aiLoginRevision, setAiLoginRevision] = useState(0);
-  const [isAuthModalOpen, setIsAuthModalOpen] = useState<boolean>(false);
-  const [authModalMode, setAuthModalMode] = useState<'login' | 'register'>('login');
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(() => Boolean(getRequestedAuthMode()));
+  const [authModalMode, setAuthModalMode] = useState<AuthModalMode>(() => getRequestedAuthMode() ?? 'login');
+  const [jwDestination, setJwDestination] = useState<JwDestination | null>(() => {
+    const target = new URLSearchParams(window.location.search).get('jw');
+    return target === 'dashboard' || target === 'selection' ? target : null;
+  });
+  const openJwLogin = useCallback(() => {
+    setAuthModalMode('login');
+    setIsAuthModalOpen(true);
+  }, []);
+  const closeJwAssistant = useCallback(() => setJwDestination(null), []);
+
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const authMode = getRequestedAuthMode();
+    if (url.searchParams.has('jw') || authMode) {
+      url.searchParams.delete('jw');
+      if (authMode) url.searchParams.delete('auth');
+      window.history.replaceState(window.history.state, '', url);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (jwDestination && authReady && !currentUser?.id) openJwLogin();
+  }, [jwDestination, authReady, currentUser?.id, openJwLogin]);
 
   // Core application states
   const [teachers, setTeachers] = useState<Teacher[]>(isSupabaseConfigured ? [] : INITIAL_TEACHERS);
@@ -106,21 +138,50 @@ export default function App() {
   const [hasOpenedAi, setHasOpenedAi] = useState(isAiPath);
   const [aiAnim, setAiAnim] = useState<'entering' | 'exiting' | null>(null);
   const isAiPageRef = useRef(isAiPage);
-  isAiPageRef.current = isAiPage;
+  const aiOpenerRef = useRef<HTMLButtonElement | null>(null);
+  const mainPageRef = useRef<HTMLDivElement>(null);
   const [aiPrompt, setAiPrompt] = useState<{ text: string } | null>(null);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [hotTeachersOpen, setHotTeachersOpen] = useState(false);
 
   // Modals state
-  const [isSiteNoticeOpen, setIsSiteNoticeOpen] = useState(() => !isAiPath());
+  const [shouldCheckSiteNotice] = useState(() => !isAiPath() && !jwDestination && !isAuthModalOpen);
+  const [isSiteNoticeOpen, setIsSiteNoticeOpen] = useState(false);
   const [selectedTeacher, setSelectedTeacher] = useState<Teacher | null>(null);
   const openTeacher = (teacher: Teacher) => setSelectedTeacher(teacher);
+
+  useEffect(() => {
+    if (!shouldCheckSiteNotice) return;
+
+    const controller = new AbortController();
+    const { signal } = controller;
+    const cancel = () => controller.abort();
+    const timeout = window.setTimeout(cancel, 3000);
+    const cleanup = () => {
+      window.clearTimeout(timeout);
+      cancel();
+    };
+
+    // A delayed response should never interrupt someone already using the page.
+    for (const event of ['pointerdown', 'keydown', 'click', 'popstate']) {
+      window.addEventListener(event, cancel, { capture: true, signal });
+    }
+
+    void readSiteFuturePollStatus(signal).then(status => {
+      if (!signal.aborted && status?.choice === null) setIsSiteNoticeOpen(true);
+    }).catch(() => {
+      // The homepage card remains available if the status check fails.
+    }).finally(cleanup);
+
+    return cleanup;
+  }, [shouldCheckSiteNotice]);
 
   const prefersReducedMotion = () =>
     typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const openAiPage = (_button?: HTMLButtonElement, prompt?: string) => {
+  const openAiPage = (button?: HTMLButtonElement, prompt?: string) => {
     if (isAiPath()) return;
+    aiOpenerRef.current = button ?? null;
     if (prompt?.trim()) setAiPrompt({ text: prompt.trim() });
     window.history.replaceState({ ...window.history.state, mainTab: currentTab, mobileSearchOpen, hotTeachersOpen }, '');
     window.history.pushState({ fromMain: true }, '', '/ai');
@@ -165,6 +226,7 @@ export default function App() {
       setIsAiPage(showAi);
       setIsSiteNoticeOpen(false);
       setIsAuthModalOpen(false);
+      closeJwAssistant();
       if (showAi) {
         setHasOpenedAi(true);
       } else {
@@ -176,7 +238,17 @@ export default function App() {
     };
     window.addEventListener('popstate', restorePage);
     return () => window.removeEventListener('popstate', restorePage);
-  }, []);
+  }, [closeJwAssistant]);
+
+  useLayoutEffect(() => {
+    const wasAiPage = isAiPageRef.current;
+    isAiPageRef.current = isAiPage;
+    if (!wasAiPage || isAiPage) return;
+
+    const opener = aiOpenerRef.current;
+    if (opener?.isConnected) opener.focus({ preventScroll: true });
+    if (!opener || document.activeElement !== opener) mainPageRef.current?.focus({ preventScroll: true });
+  }, [isAiPage]);
 
   useEffect(() => {
     if (!aiAnim) return;
@@ -187,12 +259,14 @@ export default function App() {
   // Preload frequently used modal chunks on idle so first-open animations never stutter
   useEffect(() => {
     const preload = () => {
-      void import('./components/TeacherDetailModal');
-      void import('./components/ReviewModal');
-      void import('./components/AuthModal');
-      void import('./components/UserPointsModal');
-      void import('./components/ExperienceGuideModal');
-      void import('./components/AiAssistantPage');
+      void Promise.allSettled([
+        import('./components/TeacherDetailModal'),
+        import('./components/ReviewModal'),
+        import('./components/AuthModal'),
+        import('./components/UserPointsModal'),
+        import('./components/ExperienceGuideModal'),
+        import('./components/AiAssistantPage'),
+      ]);
     };
     const w = window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
     if (w.requestIdleCallback) {
@@ -475,6 +549,8 @@ export default function App() {
   };
 
   const handleLogout = async () => {
+    closeJwAssistant();
+    if (currentUserIdRef.current) await closeJwAccess(currentUserIdRef.current);
     await supabaseService.signOut();
     applyCurrentUser(null);
     setIsUserAdmin(false);
@@ -750,6 +826,14 @@ export default function App() {
     if (currentUser?.id) void loadUserPointsData(currentUser.id);
   };
 
+  const handleJwBalance = useCallback((userId: string, balance: number) => {
+    if (currentUserIdRef.current !== userId) return;
+    pointsRequestRef.current++;
+    setUserPoints(balance);
+    setIsCheckinStatusLoading(false);
+    void loadUserPointsData(userId);
+  }, [loadUserPointsData]);
+
   const hideMainBehindAi = isAiPage && aiAnim === null;
   const mobileScreenKey = hotTeachersOpen ? 'hot' : mobileSearchOpen ? 'search-hub' : 'tabs';
 
@@ -795,7 +879,7 @@ export default function App() {
       {/* 1. MOBILE MODE: Pure, 100% faithful Quark mobile layout   */}
       {/* ========================================================= */}
       {viewMode === 'mobile' && (
-        <div inert={isAiPage} className={hideMainBehindAi ? 'hidden' : 'w-full flex justify-center py-0 sm:py-4'}>
+        <div ref={mainPageRef} tabIndex={-1} inert={isAiPage} className={hideMainBehindAi ? 'hidden' : 'w-full flex justify-center py-0 sm:py-4'}>
           <div className="w-full max-w-[430px] min-h-screen sm:min-h-[92vh] bg-white sm:rounded-3xl sm:shadow-[0_20px_60px_rgba(0,0,0,0.12)] sm:border sm:border-gray-200/80 relative overflow-x-clip flex flex-col justify-between">
             
             {/* Mobile Subpages & Tab Views with Smooth GPU Transitions */}
@@ -848,6 +932,7 @@ export default function App() {
                       onOpenAi={openAiPage}
                       onOpenHotTeachers={() => setHotTeachersOpen(true)}
                       onOpenRecommend={() => setCurrentTab('recommend')}
+                      onOpenJwAssistant={() => setJwDestination('dashboard')}
                       onOpenPoints={() => {
                         if (!currentUser) {
                           handleOpenAuth('login');
@@ -879,6 +964,7 @@ export default function App() {
                         teachers={teachers}
                         colleges={colleges}
                         onSelectTeacher={openTeacher}
+                        onOpenJwSelection={() => setJwDestination('selection')}
                       />
                     </div>
                   )}
@@ -932,32 +1018,28 @@ export default function App() {
       {/* 2. DESKTOP MODE: Spacious, full-featured wide screen view */}
       {/* ========================================================= */}
       {viewMode === 'desktop' && (
-        <div inert={isAiPage} className={hideMainBehindAi ? 'hidden' : 'w-full flex flex-col items-center'}>
+        <div ref={mainPageRef} tabIndex={-1} inert={isAiPage} className={hideMainBehindAi ? 'hidden' : 'w-full flex flex-col items-center'}>
           {/* Desktop Navigation Header */}
           <header className="w-full bg-white/95 backdrop-blur-md border-b border-gray-200/80 sticky top-0 z-30 shadow-2xs">
             <div className="max-w-6xl mx-auto px-3 lg:px-6 h-16 flex items-center justify-between gap-2">
               {/* Logo */}
-              <div 
+              <button
+                type="button"
                 onClick={() => openTab('home')}
-                className="flex items-center gap-3 cursor-pointer select-none group"
+                className="min-h-9 cursor-pointer select-none text-left"
               >
-                <div className="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-base shadow-xs shadow-indigo-200 group-hover:scale-105 transition-transform">
-                  交
-                </div>
-                <div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="font-extrabold text-base tracking-tight text-gray-950 font-sans">
-                      交大活水
-                    </span>
-                    <span className="px-1.5 py-0.2 rounded-md text-3xs font-bold bg-indigo-50 text-indigo-600 border border-indigo-100">
-                      Agent
-                    </span>
-                  </div>
-                  <p className="hidden lg:block text-3xs text-gray-400 -mt-0.5">
-                    西南交通大学专属教师评价 · 校园智能助手
-                  </p>
-                </div>
-              </div>
+                <span className="flex items-center gap-1.5">
+                  <span className="font-extrabold text-base tracking-tight text-gray-950 font-sans">
+                    交大活水
+                  </span>
+                  <span className="px-1.5 py-0.2 rounded-md text-3xs font-bold bg-indigo-50 text-indigo-600 border border-indigo-100">
+                    Agent
+                  </span>
+                </span>
+                <span className="hidden lg:block text-3xs text-gray-400 -mt-0.5">
+                  交大专属教师评价 · 校园智能助手
+                </span>
+              </button>
 
               {/* Desktop Nav Items */}
               <nav aria-label="主导航" className="flex items-center gap-1.5 bg-gray-100/90 p-1.5 rounded-2xl border border-gray-200/60">
@@ -1092,6 +1174,7 @@ export default function App() {
                     onOpenRecommend={() => {
                       setCurrentTab('recommend');
                     }}
+                    onOpenJwAssistant={() => setJwDestination('dashboard')}
                     onOpenAiChat={openAiPage}
                     onOpenReview={(teacher) => handleOpenReview(teacher)}
                     onOpenPoints={() => {
@@ -1127,6 +1210,7 @@ export default function App() {
                       teachers={teachers}
                       colleges={colleges}
                       onSelectTeacher={openTeacher}
+                      onOpenJwSelection={() => setJwDestination('selection')}
                     />
                   </div>
                 )}
@@ -1275,7 +1359,10 @@ export default function App() {
             <AuthModal
               key="auth-modal"
               isOpen={isAuthModalOpen}
-              onClose={() => setIsAuthModalOpen(false)}
+              onClose={(reason) => {
+                setIsAuthModalOpen(false);
+                if (reason !== 'authenticated') closeJwAssistant();
+              }}
               initialMode={authModalMode}
               colleges={colleges}
               onAuthSuccess={(user) => {
@@ -1287,6 +1374,23 @@ export default function App() {
             />
           )}
         </AnimatePresence>
+      </Suspense>
+
+      <Suspense fallback={<LazyFallback />}>
+        {jwDestination && authReady && currentUser?.id && !isAuthModalOpen && (
+          <JwAssistantModal
+            key={`${currentUser.id}:${jwDestination}`}
+            userId={currentUser.id}
+            target={jwDestination}
+            onClose={closeJwAssistant}
+            onLoginRequired={openJwLogin}
+            onBalance={handleJwBalance}
+            onOpenPoints={() => {
+              closeJwAssistant();
+              setIsPointsModalOpen(true);
+            }}
+          />
+        )}
       </Suspense>
 
       {/* 8. 管理员审核后台工作台 Modal */}

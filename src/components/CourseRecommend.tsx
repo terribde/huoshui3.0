@@ -32,12 +32,14 @@ interface CourseRecommendProps {
   teachers: Teacher[];
   colleges?: College[];
   onSelectTeacher: (teacher: Teacher) => void;
+  onOpenJwSelection?: () => void;
 }
 
 export const CourseRecommend: React.FC<CourseRecommendProps> = ({
   teachers,
   colleges,
   onSelectTeacher,
+  onOpenJwSelection,
 }) => {
   const [selectedCourse, setSelectedCourse] = useState<string>('');
   const [selectedCollegeId, setSelectedCollegeId] = useState<string>('all');
@@ -394,7 +396,7 @@ export const CourseRecommend: React.FC<CourseRecommendProps> = ({
 
       {/* 6 Dimensions Weight Sliders */}
       <div className="bg-white p-5 rounded-3xl border border-gray-100 shadow-sm space-y-4">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div>
             <h3 className="text-sm font-bold text-gray-900">第二步：调节你的个性化选课权重</h3>
             <p className="text-xs text-gray-400">滑动增加你在意的维度权重，系统将即时重新计算排序</p>
@@ -550,10 +552,18 @@ export const CourseRecommend: React.FC<CourseRecommendProps> = ({
                 : '已自动匹配本学期在教教师，按偏好加权总分自高向低排列'}
             </p>
           </div>
-          <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
-            <CheckCircle2 className="w-3.5 h-3.5" />
-            找到 {rankedTeachers.length} 位在教老师
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              找到 {rankedTeachers.length} 位在教老师
+            </span>
+            {onOpenJwSelection && (
+              <button type="button" onClick={onOpenJwSelection}
+                className="flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-xs font-medium text-indigo-700 hover:bg-indigo-100">
+                去教务选课 <ChevronRight className="size-3.5" aria-hidden="true" />
+              </button>
+            )}
+          </div>
         </div>
 
         {loading ? <RecommendResultSkeleton count={3} /> : error ? (

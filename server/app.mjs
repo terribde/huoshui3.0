@@ -4,6 +4,7 @@ import { mountAnalytics, normalizeVisitorId } from './analytics.mjs';
 import { pagination, teacherOptions, teacherPage, reviewPage } from './data.mjs';
 import { timetableOptions, timetableRecommendations, teacherSections } from './timetable.mjs';
 import { noticeOptions, noticeSources, createNoticeReader } from './notices.mjs';
+import { mountJwAccess } from './jw-access.mjs';
 
 const asyncRoute = fn => (req, res, next) => Promise.resolve(fn(req, res)).catch(next);
 const httpError = (status, message) => Object.assign(new Error(message), { status });
@@ -18,7 +19,7 @@ function check(result) {
   return result.data;
 }
 
-export function createApp({ cache, authClient, userClient, analytics, analyticsToken, analyticsOrigins, surveyStore, siteFuturePoll, logger = console }) {
+export function createApp({ cache, authClient, userClient, analytics, analyticsToken, analyticsOrigins, surveyStore, siteFuturePoll, jwAccess, logger = console }) {
   const app = express();
   const readNotices = createNoticeReader(authClient);
   app.disable('x-powered-by');
@@ -29,6 +30,7 @@ export function createApp({ cache, authClient, userClient, analytics, analyticsT
     next();
   });
   mountSurvey(app, surveyStore);
+  mountJwAccess(app, jwAccess, { authenticate: authenticateRequest, asyncRoute });
   if (siteFuturePoll) {
     const pollPath = '/api/site-future-poll';
     const withVisitor = handler => (req, res, next) => {

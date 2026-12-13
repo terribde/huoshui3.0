@@ -5,6 +5,7 @@ import { createClient } from '@supabase/supabase-js';
 import { createSource } from './data.mjs';
 import { CatalogCache } from './cache.mjs';
 import { createApp } from './app.mjs';
+import { createJwAccess } from './jw-access.mjs';
 import { createVisitStore, createAnalytics } from './analytics.mjs';
 
 const { SUPABASE_URL, SUPABASE_ANON_KEY, REDIS_PASSWORD } = process.env;
@@ -43,6 +44,11 @@ const surveyDbPath = process.env.SURVEY_DB_PATH || '/var/lib/swjtu-cache/survey.
 const surveyStore = createSurveyStore(DatabaseSync, surveyDbPath);
 const siteFuturePoll = createSiteFuturePollStore(DatabaseSync, surveyDbPath);
 const app = createApp({ surveyStore, siteFuturePoll, cache, authClient: client, userClient: makeClient, analytics,
+  jwAccess: createJwAccess({
+    site: process.env.JW_HUOSHUI_ORIGIN,
+    gateway: process.env.JW_GATEWAY_ORIGIN,
+    upstream: process.env.JW_UPSTREAM_URL,
+  }),
   analyticsToken: process.env.ANALYTICS_READ_TOKEN,
   analyticsOrigins: (process.env.ANALYTICS_ALLOWED_ORIGINS || '').split(',').map(value => value.trim()).filter(Boolean),
 });
