@@ -10,6 +10,10 @@ export default defineConfig(() => {
       // Print gzip sizes but keep the 500 kB chunk hint meaningful for a single-page app.
       reportCompressedSize: false,
       rollupOptions: {
+        input: {
+          index: path.resolve(__dirname, 'index.html'),
+          resetPassword: path.resolve(__dirname, 'reset-password/index.html'),
+        },
         output: {
           // Split third-party libraries so an application-only change does not force
           // users to re-download every dependency.
@@ -30,6 +34,7 @@ export default defineConfig(() => {
     },
     server: {
       proxy: {
+        '/api/jw': 'http://127.0.0.1:3001',
         '/api/survey': 'http://127.0.0.1:3001',
         '/api/site-future-poll': 'http://127.0.0.1:3001',
       },
@@ -37,7 +42,9 @@ export default defineConfig(() => {
       // Do not modifyâfile watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',
       // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
-      watch: process.env.DISABLE_HMR === 'true' ? null : {},
+      watch: process.env.DISABLE_HMR === 'true' ? null : {
+        ignored: ['**/temp/vite/**'],
+      },
     },
   };
 });

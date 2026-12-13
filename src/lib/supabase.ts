@@ -1,4 +1,5 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import { isResetPasswordPath } from './passwordRecovery';
 
 // Access client-side Supabase environment variables with live default project credentials
 const supabaseUrl = 
@@ -17,12 +18,14 @@ export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey && su
 let supabaseInstance: SupabaseClient | null = null;
 
 if (isSupabaseConfigured) {
+  const isRecoveryPage = typeof window !== 'undefined' && isResetPasswordPath(window.location.pathname);
   supabaseInstance = createClient(supabaseUrl, supabaseAnonKey, {
     global: { headers: { "x-rating-version": "2" } },
+    // The reset page accepts only the recovery session from this link and keeps it in memory.
     auth: {
-      persistSession: true,
-      autoRefreshToken: true,
-      detectSessionInUrl: true,
+      persistSession: !isRecoveryPage,
+      autoRefreshToken: !isRecoveryPage,
+      detectSessionInUrl: !isRecoveryPage,
     },
   });
 }

@@ -1,4 +1,5 @@
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { RESET_PASSWORD_URL } from '../lib/passwordRecovery';
 import { Teacher, Review, UserPointTransaction, Course, Term, PointRule, TeacherCourseOffering, TeacherQuery, ReviewQuery, DataPage, TeacherWithSections, CourseSection } from '../types';
 import { POPULAR_COURSES } from '../data/mockTeachers';
 import { normalizeRatingRecord, readRating, RATING_VERSION } from '../lib/ratings';
@@ -1013,7 +1014,7 @@ export const supabaseService = {
       throw new Error('Supabase 未配置或密钥未激活');
     }
     const { data, error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: typeof window !== 'undefined' ? window.location.origin : undefined,
+      redirectTo: RESET_PASSWORD_URL,
     });
     if (error) {
       throw error;

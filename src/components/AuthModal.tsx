@@ -20,11 +20,13 @@ import { supabaseService } from '../services/supabaseService';
 import { SWJTU_COLLEGES } from '../data/mockTeachers';
 import type { College } from '../types';
 
+export type AuthModalMode = 'login' | 'register' | 'forgot';
+
 interface AuthModalProps {
   isOpen: boolean;
-  onClose: () => void;
+  onClose: (reason?: 'authenticated') => void;
   onAuthSuccess?: (user: any, isNewRegistration?: boolean) => void;
-  initialMode?: 'login' | 'register';
+  initialMode?: AuthModalMode;
   colleges?: College[];
 }
 
@@ -35,7 +37,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   initialMode = 'login',
   colleges,
 }) => {
-  const [mode, setMode] = useState<'login' | 'register' | 'forgot'>(initialMode);
+  const [mode, setMode] = useState<AuthModalMode>(initialMode);
   
   // Form fields
   const [email, setEmail] = useState('');
@@ -73,7 +75,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     setCanResendVerification(false);
   };
 
-  const handleSwitchMode = (newMode: 'login' | 'register' | 'forgot') => {
+  const handleSwitchMode = (newMode: AuthModalMode) => {
     setMode(newMode);
     setErrorMsg(null);
     setSuccessMsg(null);
@@ -165,7 +167,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           if (res.user) {
             onAuthSuccess?.(res.user, false);
           }
-          onClose();
+          onClose(res.user ? 'authenticated' : undefined);
           resetForm();
         }, 500);
       } else {
@@ -213,7 +215,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           if (authUser) {
             onAuthSuccess?.(authUser, true);
           }
-          onClose();
+          onClose(authUser ? 'authenticated' : undefined);
           resetForm();
         }, 800);
       }
@@ -247,7 +249,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       {/* Backdrop */}
       <motion.div 
         {...BACKDROP_MOTION}
-        onClick={onClose}
+        onClick={() => onClose()}
         className="absolute inset-0 bg-black/60 backdrop-blur-xs"
       />
 
@@ -258,21 +260,16 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         className="modal-panel relative z-10 bg-white w-full max-w-md h-[90vh] h-[90dvh] sm:h-auto max-h-[90vh] sm:max-h-[85vh] rounded-t-3xl sm:rounded-3xl flex flex-col shadow-2xl overflow-hidden"
       >
         {/* Header with Switch Tabs */}
-        <div className="shrink-0 p-5 border-b border-gray-100 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shadow-xs shadow-indigo-200">
-              交
-            </div>
-            <div>
-              <h3 className="font-bold text-gray-900 text-base">西南交大学子系统</h3>
-              <p className="text-2xs text-gray-500">统一身份认证 · 积分权益与评教中心</p>
-            </div>
+        <div className="shrink-0 p-5 border-b border-gray-100 grid grid-cols-[2rem_1fr_2rem] items-center">
+          <div aria-hidden="true" className="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shadow-xs shadow-indigo-200">
+            交
           </div>
+          <h3 className="text-center font-bold text-gray-900 text-base">登录账号</h3>
           <motion.button 
             whileTap={{ scale: 0.88 }}
-            onClick={onClose}
+            onClick={() => onClose()}
             data-modal-close aria-label="关闭窗口"
-            className="p-1.5 rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors"
+            className="justify-self-end p-1.5 rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors"
           >
             <X className="w-5 h-5" />
           </motion.button>
@@ -570,7 +567,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           {/* Privacy Note */}
           <div className="pt-2 flex items-center justify-center gap-1.5 text-2xs text-gray-400">
             <ShieldCheck className="w-3.5 h-3.5 text-indigo-500" />
-            <span>安全鉴权 · 评教完全匿名保护</span>
+            <span>Supabase 安全鉴权 · 评教完全匿名保护</span>
           </div>
         </div>
       </motion.div>
