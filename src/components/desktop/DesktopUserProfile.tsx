@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { UserPointTransaction, Review, Teacher } from '../../types';
-import { Coins, MessageSquare, Info, History, ArrowUpRight, CheckCircle2, ShieldAlert, Sparkles, User, LogIn, LogOut, Lock, Clock, XCircle, ShieldCheck, Trash2, Edit3, AlertCircle, RotateCw } from 'lucide-react';
+import { Coins, MessageSquare, Info, History, ArrowUpRight, CheckCircle2, Sparkles, User, LogIn, LogOut, Lock, Clock, XCircle, ShieldCheck, Trash2, Edit3, AlertCircle, RotateCw } from 'lucide-react';
 import { isRating, RATING_DIMENSIONS } from '../../lib/ratings';
 
 interface DesktopUserProfileProps {
@@ -289,16 +289,6 @@ export const DesktopUserProfile: React.FC<DesktopUserProfileProps> = ({
             </div>
           </div>
 
-          {/* Identity Protection Assurance */}
-          <div className="bg-white p-4 rounded-3xl border border-gray-100 shadow-2xs space-y-2 text-xs">
-            <div className="flex items-center gap-2 font-bold text-gray-800">
-              <ShieldAlert className="w-4 h-4 text-indigo-600" />
-              <span>学生评教绝对隐私保护</span>
-            </div>
-            <p className="text-gray-500 text-2xs leading-relaxed">
-              根据系统匿名设计规范：所有发表的打分与评价，对外一律展示为「交大学子」。系统绝不记录或绑定您的真实学号与个人身份信息。
-            </p>
-          </div>
         </div>
 
         {/* Right Column (7 Cols): Records & Trans */}

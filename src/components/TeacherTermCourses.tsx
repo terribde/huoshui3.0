@@ -112,7 +112,7 @@ export const TeacherTermCourses: React.FC<{ teacher: Teacher }> = ({ teacher }) 
                   <ChevronDown className={`w-4 h-4 text-gray-400 shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
                 </button>
 
-                <div className="accordion-grid" data-open={open}>
+                <div className="accordion-grid" data-open={open} aria-hidden={!open}>
                   <div className="accordion-inner">
                     <div className="px-3 pb-3 pt-1 space-y-2 border-t border-gray-100">
                       <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-2xs text-gray-600">

@@ -15,6 +15,12 @@ type PollStatus = { choice: null } | VoteResult;
 
 const pollPath = '/site-future-poll';
 
+export function readSiteFuturePollStatus(signal = AbortSignal.timeout(10000)) {
+  return cacheRequest<PollStatus>(`${pollPath}/status`, {
+    method: 'POST', body: { visitorId: getAnalyticsVisitorId() }, signal,
+  });
+}
+
 function VoteResults({ result }: { result: VoteResult }) {
   const total = choices.reduce((sum, { id }) => sum + (result.counts[id] ?? 0), 0);
   return (
@@ -55,9 +61,7 @@ export function SiteFuturePoll() {
     let active = true;
     async function load() {
       try {
-        const data = await cacheRequest<PollStatus>(`${pollPath}/status`, {
-          method: 'POST', body: { visitorId: getAnalyticsVisitorId() }, signal: AbortSignal.timeout(10000),
-        });
+        const data = await readSiteFuturePollStatus();
         if (active) setStatus(data);
       } catch {
         if (active) setError('暂时无法读取投票，请重试。');

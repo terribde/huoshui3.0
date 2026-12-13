@@ -213,7 +213,7 @@ export function AiAssistantPage({ isActive, isMobile = false, onBack, authReady,
       : '';
 
   return (
-    <main id="ai-assistant-page" aria-labelledby="ai-page-title" style={isMobile ? viewport : undefined}
+    <main id="ai-assistant-page" aria-labelledby="ai-page-title" inert={!isActive} style={isMobile ? viewport : undefined}
       onAnimationEnd={animState ? onAnimEnd : undefined}
       className={isVisible ? `flex w-full min-w-0 flex-col overflow-hidden overscroll-none ${layout} ${transitionClasses}` : 'hidden'}>
       <div className={`mx-auto flex w-full max-w-4xl min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-white ${isMobile ? '' : 'rounded-3xl border border-slate-200 shadow-sm'}`}>

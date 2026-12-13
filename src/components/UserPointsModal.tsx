@@ -118,8 +118,7 @@ export const UserPointsModal: React.FC<UserPointsModalProps> = ({
               </motion.button>
             </div>
 
-            <div className="pt-4 mt-4 border-t border-gray-700/60 flex items-center justify-between text-xs text-gray-300 relative z-10">
-              <span>商业模式：暂不收现金，靠评价共享社区共建</span>
+            <div className="pt-4 mt-4 border-t border-gray-700/60 flex justify-end text-xs relative z-10">
               <motion.button
                 whileTap={{ scale: 0.92 }}
                 onClick={() => {

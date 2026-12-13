@@ -163,17 +163,8 @@ export const ExperienceGuideModal: React.FC<ExperienceGuideModalProps> = ({
           {activeTab === 'notices' && <NoticesPanel />}
 
           {activeTab === 'history' && (
-            <div className="space-y-3 text-xs text-gray-700 leading-relaxed">
-              <div className="p-4 bg-blue-50 rounded-2xl border border-blue-100 space-y-2">
-                <h4 className="font-bold text-sm text-blue-900">旧数据迁移说明</h4>
-                <p>
-                  学校现有的公益性质教师评价打分网站自2024年起已两年多未更新。为了让新生与在校同学及时获取真实数据，我们进行了全面翻新，并将2024年前沉淀的历史评价完整导入迁移。
-                </p>
-                <div className="space-y-1 pt-1 text-blue-800">
-                  <p>• <strong>能直接对应的维度</strong>（如亲和力、课程质量）：直接迁移历史分数。</p>
-                  <p>• <strong>新拆分出的维度</strong>（给分宽松度 / 努力回报）：标注「新维度持续积累中」，由全校同学最新评测共同构建。</p>
-                </div>
-              </div>
+            <div className="p-4 bg-blue-50 rounded-2xl border border-blue-100">
+              <h4 className="font-bold text-sm text-blue-900">旧数据迁移说明</h4>
             </div>
           )}
         </div>
