@@ -165,6 +165,9 @@ export const ExperienceGuideModal: React.FC<ExperienceGuideModalProps> = ({
           {activeTab === 'history' && (
             <div className="p-4 bg-blue-50 rounded-2xl border border-blue-100">
               <h4 className="font-bold text-sm text-blue-900">旧数据迁移说明</h4>
+              <p className="mt-2 text-sm text-blue-800">
+                迁入的历史评分仅供参考。历史数据未记录的评分维度，不应按零分理解。
+              </p>
             </div>
           )}
         </div>

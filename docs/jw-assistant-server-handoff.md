@@ -1,33 +1,13 @@
-# JTjwwork 服务器部署交接
+# 教务助手生产部署手册
 
-活水首页「教务助手」进入教务主页，智能选课的「去教务选课」进入选课页。请按远端实际配置完成部署和验收，并汇报生效地址、版本
+活水首页「教务助手」进入教务主页，智能选课的「去教务选课」进入选课页。本文用于部署与回滚；[简版配置索引](./jw-assistant-deployment.md)列出所需文件和参数。
 
-## 我来填写的信息
+## 部署前准备
 
-| 项目 | 值 |
-|---|---|
-| 服务器公网 IP 或 SSH 主机名 | `http://47.108.145.230/ |
-| SSH 用户名 | root |
-| SSH 端口 | ` 22 |
-|                             |                                    |
-| 活水正式域名 | `https://huoshui3.top` |
-| 教务子域名 | `jw.huoshui3.top`，核对 DNS 和证书 |
-| DNS 和证书由谁管理 | `阿里云 |
-
-SSH 可用系统密钥代理、已有 Host 别名或交互认证。这里填写密钥**路径**即可。
-
-## 源码和当前状态
-
-| 内容 | 位置或状态 |
-|---|---|
-| JTjwwork 源码 | `D:\huoshui3.0\JTjwwork\swjtu`，Next.js App Router |
-| 活水源码 | `D:\huoshui3.0\西南交大教师评价与智能助手`，Vite 前端和现有 Express API |
-| 活水接口与跳转 | `server/jw-access.mjs`、`server/app.mjs`、`server/index.mjs`、`src/lib/jwAssistant.ts` |
-| Nginx 模板 | `server/deploy/nginx-jw.conf`，用于教务子域名的独立 HTTPS 站点 |
-| 200 积分规则 | 活水 Supabase 已应用迁移 `20261207051735_add_jw_assistant_points_unlock.sql`。`unlock_jw_assistant()` 原子写入余额、流水和解锁时间 |
-| 发布状态 | 活水入口和网关在本地工作区。上次检查时包含未提交文件。服务端测试和模拟浏览器流程通过，生产 DNS、Nginx 和学校登录链路待核实 |
-
-新对话需能读取两个目录。如果只拿到 Git 仓库，先取得包含上述本地改动的文件或补丁，再核对发布范围。发布时特别检查未跟踪的 `server/jw-access.mjs` 和 `server/deploy/nginx-jw.conf`，并区分工作区已有的其他改动。
+- 确认活水与 JTjwwork 两个项目的源码或对应发布包及版本。活水是 Vite 前端与 Express API；JTjwwork 是独立的 Next.js 应用，用自己的学校教务登录。
+- 活水网关见 [server/jw-access.mjs](../server/jw-access.mjs)，前端入口见 [src/lib/jwAssistant.ts](../src/lib/jwAssistant.ts)，代理见 [Nginx 模板](../server/deploy/nginx-jw.conf)。
+- 使用当前运维环境的 SSH 主机别名与凭据；不要把机器路径、账号配置或密钥写入仓库。确认主站和教务子域名的 DNS、HTTPS 与实际发布位置。
+- 先确认目标 Supabase 项目已有 [教务助手解锁迁移](../supabase/migrations/20261207051735_add_jw_assistant_points_unlock.sql)。该迁移提供原子扣分、流水和解锁状态，不以页面可显示作为迁移成功的依据。
 
 ## 预期路由
 
@@ -38,12 +18,12 @@ SSH 可用系统密钥代理、已有 Host 别名或交互认证。这里填写�
 | 教务子域名 `/_huoshui/entry`、`/_huoshui/ready` 及 Nginx 内部鉴权请求 | `127.0.0.1:3001` |
 | 教务子域名页面和业务 `/api/*` | Nginx 鉴权通过后转到 JTjwwork `127.0.0.1:3003` |
 
-现有 Redis 给活水 API 提供缓存，历史配置在回环端口 `6379`。教务助手的短时票据和访问会话由单个 `3001` 进程保存，永久解锁存在 Supabase。重启后，已解锁用户从活水重新进入即可。历史部署脚本 `server/deploy/provision.py` 会重写 API 环境文件和 Redis ACL。此次沿用现有缓存服务和账号，按下面的增量步骤发布。
+现有 Redis 给活水 API 提供缓存，历史配置在回环端口 `6379`。教务助手的短时票据和访问会话由单个 `3001` 进程保存，永久解锁存在 Supabase。重启后，已解锁用户从活水重新进入即可。历史部署脚本 `server/deploy/provision.py` 会重写 API 环境文件和 Redis ACL。不要把它当成增量发布脚本：它会覆盖未列入脚本的环境变量，包括 `JW_*`。沿用现有缓存服务和账号，按下面的增量步骤发布。
 
 ## 部署顺序
 
 1. **先核对远端。** 确认 Linux 架构、Node 版本、可用内存、监听端口、Nginx 生效的站点配置，以及活水前端真实发布目录。历史 API 服务名是 `swjtu-cache-api.service`，发布链接是 `/opt/swjtu-cache/current`，环境文件是 `/etc/swjtu-cache-api.env`。以远端实况为准。保存将要改动的站点配置、环境文件和当前发布目标，备份环境文件时保留其受限权限。确认 `nginx -V` 支持 `http_auth_request_module`，并核对现有 `/api/` 和 `/api/ai/` 分流。
-2. **准备 Linux 生产包。** 本地构建，线上机器只运行构建产物。JTjwwork 本地锁定 Next.js `15.5.26`，公开部署前核对维护方的安全公告。已有公告将 `15.5.29` 列为修复版本，优先使用当前已修复的 15.x 版本，并保留对应锁文件和独立构建记录。使用干净的构建目录，正式包只包含运行所需文件，生产密钥从服务器环境读取。[Next.js 安全公告](https://github.com/vercel/next.js/security/advisories) · [15.x 修复版本公告](https://github.com/vercel/next.js/security/advisories/GHSA-pc58-hwjq-p385)
+2. **准备 Linux 生产包。** 本地构建，线上机器只运行构建产物。使用 JTjwwork 当前锁定的 Next.js 版本，并在发布前对照 [Next.js 安全公告](https://github.com/vercel/next.js/security/advisories) 核对已修复版本；需要更新时一并提交锁文件并重新构建。使用干净的构建目录，正式包只包含运行所需文件，生产密钥从服务器环境读取。
 
    在锁文件已就绪的 JTjwwork 构建目录执行以下命令。
 
@@ -87,4 +67,4 @@ SSH 可用系统密钥代理、已有 Host 别名或交互认证。这里填写�
 - **遇到阻塞**。端口、DNS、证书或学校上游有问题时，可先完成回环部署和本地验收，保持付费入口关闭，并报告具体阻塞及已完成的步骤。对远端尚未核实的配置按未知记录。
 - **回滚**。如果新版本影响原有接口或教务访问校验，恢复本次改动的 Nginx 站点文件及活水前后端发布目标，恢复 API 环境文件，验证配置后重载 Nginx 并重启受影响服务。需要停用教务时，停用新子域名配置和 JTjwwork 服务。保留 Supabase 的解锁状态和历史积分流水。
 
-交付时请回报正式入口、实际端口、部署版本和位置、验收结果。部署配置的文件索引见 [教务助手部署说明](./jw-assistant-deployment.md)。
+发布记录应包含正式入口、实际端口、部署版本和位置，以及逐项验收结果。

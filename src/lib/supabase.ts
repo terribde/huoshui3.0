@@ -32,5 +32,3 @@ if (isSupabaseConfigured) {
 
 // Export single shared client instance
 export const supabase: SupabaseClient | null = supabaseInstance;
-
-export const getSupabase = (): SupabaseClient | null => supabaseInstance;

@@ -48,7 +48,6 @@ export const CourseRecommend: React.FC<CourseRecommendProps> = ({
   const [preferredClass, setPreferredClass] = useState<string>('');
   const [teacherNameFilter, setTeacherNameFilter] = useState<string>('');
   const [searchKeyword, setSearchKeyword] = useState<string>('');
-  const [hasCalculated, setHasCalculated] = useState<boolean>(true);
   const [timetableResults, setTimetableResults] = useState<TeacherWithSections[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);

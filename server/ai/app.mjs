@@ -16,7 +16,6 @@ export function createApp({ debugToken, invoke, webRouter, timeoutMs = 120_000, 
     if (supplied.length !== expected.length || !timingSafeEqual(supplied, expected)) return res.status(401).json({ message: 'unauthorized' });
     next();
   });
-  app.use(express.json({ limit: '8kb' }));
   app.post(`${internalPath}/chat`, async (req, res) => {
     const prompt = req.body?.prompt;
     if (typeof prompt !== 'string' || !prompt.trim() || prompt.length > 1000) return res.status(400).json({ message: 'prompt 必须为 1–1000 字符的非空字符串' });
