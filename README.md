@@ -27,6 +27,6 @@ npm run build:cache
 | 教务助手 | [配置速查](docs/jw-assistant-deployment.md) · [生产部署、验收和回滚](docs/jw-assistant-server-handoff.md) |
 | AI 对话 | [AI 服务接口](server/ai/README.md#网站协议) · [HTTP 路由源码](server/ai/web.mjs) |
 | 独立问卷 | [问卷部署说明](docs/survey.md) |
-| 数据库 | [数据字典](docs/database-dictionary.md) · [SQL](supabase/) |
+| 数据库 | [数据字典](docs/database-dictionary.md) · [空库初始化](docs/database-bootstrap.md) · [SQL](supabase/) |
 
 根目录 Docker/Nginx 配置提供静态前端，不是全栈部署。生产环境还需要按相应文档转发 API，并核对 Supabase Auth 的注册与密码重置回跳地址。旧 [接口设计稿](API_INTEGRATION_GUIDE.md) 仅用于历史参考。
