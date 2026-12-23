@@ -45,13 +45,28 @@ class NoticeSyncTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 classify(bad)
 
+    @patch.object(ai, "print", create=True)
     @patch.object(ai, "classify_batch")
-    def test_first_failed_batch_stays_pending_and_next_is_saved(self, classify):
+    def test_summary_count_excludes_existing_labels(self, classify, log):
+        db = Mock()
+        db.pending.return_value = []
+        self.assertEqual(ai.classify_pending(db, "mock", {}), 0)
+        classify.assert_not_called()
+        db.pending.return_value = [{"id": 1, "url": "archive", "title": "缓考申请",
+                                    "notice_sources": {"name": "本科生院"}}]
+        classify.return_value = {1: "考试"}
+        self.assertEqual(ai.classify_pending(db, "mock", {}), 1)
+        db.save_categories.assert_called_once_with({1: "考试"})
+
+    @patch.object(ai, "print", create=True)
+    @patch.object(ai, "classify_batch")
+    def test_first_failed_batch_stays_pending_and_next_is_saved(self, classify, log):
         db = Mock()
         db.pending.return_value = [{"id": i, "url": "archive", "title": "缓考申请",
                                     "notice_sources": {"name": "本科生院"}} for i in range(21)]
         ai.classify_pending(db, "", {})
         db.pending.assert_not_called()
+        self.assertIn("DEEPSEEK_API_KEY", log.call_args.args[0])
         classify.side_effect = [ValueError(), {20: "考试"}]
         with self.assertRaises(RuntimeError):
             ai.classify_pending(db, "mock", {"archive": "考试安排"})

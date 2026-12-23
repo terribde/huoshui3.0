@@ -56,11 +56,12 @@ def classify_batch(batch, api_key):
 def classify_pending(db, api_key, sections):
     if not api_key:
         print("::warning::未配置 DEEPSEEK_API_KEY，已保留待分类通知")
-        return
+        return 0
     # Read beyond the seven-day collection window so failures can always be retried.
     pending = db.pending()
     print(f"本轮待分类 {len(pending)} 条")
     failures = 0
+    saved = 0
     for start in range(0, len(pending), BATCH_SIZE):
         batch = [{"id": row["id"], "title": row["title"], "source": row["notice_sources"]["name"],
                   "section": sections.get(row["url"], "")}
@@ -75,6 +76,8 @@ def classify_pending(db, api_key, sections):
                 break
             continue
         db.save_categories(labels)
+        saved += len(labels)
         print(f"已分类 {len(labels)} 条")
     if failures:
         raise RuntimeError("部分通知分类失败，已保存采集结果，下轮重试")
+    return saved

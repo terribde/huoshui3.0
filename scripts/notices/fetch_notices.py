@@ -223,8 +223,15 @@ def main(argv=None):
     db.upsert("notice_sources", "code", sources)
     db.upsert("campus_notices", "url", changes)
     print(f"写入 {len(changes)} 条新增或变更的通知")
-    print(f"本次采集缺少官网地址 {sum(not row['original_url'] for row in notices)} 条")
-    classify_pending(db, os.environ.get("DEEPSEEK_API_KEY"), sections)
+    missing_links = sum(not row["original_url"] for row in notices)
+    print(f"本次采集缺少官网地址 {missing_links} 条")
+    key = os.environ.get("DEEPSEEK_API_KEY")
+    classified = classify_pending(db, key, sections)
+    if summary_path := os.environ.get("GITHUB_STEP_SUMMARY"):
+        status = f"本轮分类 {classified} 条" if key else "未读取到 DEEPSEEK_API_KEY，待分类通知将自动重试"
+        with open(summary_path, "a", encoding="utf-8") as summary:
+            summary.write(f"### 教务通知同步\n\n{since} 起采集 {len(notices)} 条，"
+                          f"其中缺少官网地址 {missing_links} 条。新增或更新 {len(changes)} 条。\n\n{status}。\n")
     return 0
 
 
