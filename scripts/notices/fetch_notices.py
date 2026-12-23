@@ -1,4 +1,4 @@
-"""同步 SWJTU 新闻归档中的学院与教务通知，只保存标题、日期、来源与归档链接。"""
+"""同步学院与教务通知，保留归档标识、官网原文及 AI 分类。"""
 
 import argparse
 import itertools
@@ -10,8 +10,10 @@ from datetime import date, datetime, timedelta, timezone
 import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
+from classify_notices import classify_pending
 
 ARCHIVE = "https://news.swjtu.zip"
+OFFICIAL_URL = re.compile(r"https?://(?:[a-z0-9-]+\.)*swjtu\.edu\.cn/[^\s\\]+")
 PAGE_SIZE = 100
 ACADEMIC_SITES = {"bksy": "bksy", "jwc": "bksy", "gsnews": "gsnews", "news": "news"}
 SOURCE_CODE = re.compile(r"[a-z0-9][a-z0-9_-]{0,63}")
@@ -101,11 +103,13 @@ def to_notice(article, sites):
     if not published_at:
         return None
     published_on = date.fromisoformat(published_at[:10]).isoformat()
+    original = (article.get("canonical_url") or "").strip()
     return {"url": f"{ARCHIVE}/article/{article_id}", "title": title,
+            "original_url": original if OFFICIAL_URL.fullmatch(original) else None,
             "published_on": published_on, "source_code": source}
 
 
-def collect(archive, since):
+def collect(archive, since, sections=None):
     sites, sources = sources_from_feeds(archive.tool("list_feeds")["feeds"])
     notices = {}
     for page in itertools.count(1):
@@ -116,6 +120,8 @@ def collect(archive, since):
             notice = to_notice(article, sites)
             if notice:
                 notices[notice["url"]] = notice
+                if sections is not None:
+                    sections[notice["url"]] = (article.get("type") or "")[:100]
         if page * result["page_size"] >= result["total"]:
             return sources, list(reversed(notices.values()))
         if not result["articles"]:
@@ -139,7 +145,7 @@ class Supabase:
         found = {}
         for offset in itertools.count(0, 1000):
             response = self.session.get(f"{self.url}/rest/v1/campus_notices", timeout=30, params={
-                "select": "url,title,published_on,source_code",
+                "select": "url,title,published_on,source_code,original_url,category",
                 "published_on": f"gte.{since}",
                 "order": "id", "limit": 1000, "offset": offset,
             })
@@ -149,6 +155,22 @@ class Supabase:
             if len(rows) < 1000:
                 return found
 
+    def pending(self):
+        response = self.session.get(f"{self.url}/rest/v1/campus_notices", timeout=30, params={
+            "select": "id,url,title,notice_sources(name)", "category": "is.null",
+            "order": "id.desc", "limit": 500,
+        })
+        response.raise_for_status()
+        return response.json()
+
+    def save_categories(self, labels):
+        for category in set(labels.values()):
+            ids = ",".join(str(key) for key, value in labels.items() if value == category)
+            response = self.session.patch(f"{self.url}/rest/v1/campus_notices", timeout=30,
+                                          params={"id": f"in.({ids})", "category": "is.null"},
+                                          json={"category": category})
+            response.raise_for_status()
+
     def upsert(self, table, conflict, rows):
         for start in range(0, len(rows), 100):
             response = self.session.post(
@@ -156,6 +178,17 @@ class Supabase:
                 headers={"Prefer": "resolution=merge-duplicates,return=minimal"}, json=rows[start:start + 100],
             )
             response.raise_for_status()
+
+
+def changed_rows(notices, existing):
+    updated_at = datetime.now(timezone.utc).isoformat()
+    for row in notices:
+        old = existing.get(row["url"], {})
+        unchanged = all(old.get(key) == row[key] for key in ("title", "source_code"))
+        candidate = dict(row, original_url=row["original_url"] or old.get("original_url"),
+                         category=old.get("category") if unchanged else None)
+        if candidate != old:
+            yield dict(candidate, updated_at=updated_at)
 
 
 def main(argv=None):
@@ -175,7 +208,8 @@ def main(argv=None):
     with requests.Session() as session:
         retry = Retry(total=3, backoff_factor=1, status_forcelist=(429, 502, 503, 504), allowed_methods={"POST"})
         session.mount(ARCHIVE, HTTPAdapter(max_retries=retry))
-        sources, notices = collect(Archive(session), since)
+        sections = {}
+        sources, notices = collect(Archive(session), since, sections)
     print(f"{since} 起共有 {len(notices)} 条相关通知，来源目录含 {len(sources)} 个单位")
     if args.save:
         with open(args.save, "w", encoding="utf-8") as output:
@@ -185,11 +219,12 @@ def main(argv=None):
     db = Supabase(os.environ["SUPABASE_URL"], os.environ["SUPABASE_ANON_KEY"])
     db.login(os.environ["CRAWLER_EMAIL"], os.environ["CRAWLER_PASSWORD"])
     existing = db.existing(since)
-    updated_at = datetime.now(timezone.utc).isoformat()
-    changes = [dict(row, updated_at=updated_at) for row in notices if row != existing.get(row["url"])]
+    changes = list(changed_rows(notices, existing))
     db.upsert("notice_sources", "code", sources)
     db.upsert("campus_notices", "url", changes)
     print(f"写入 {len(changes)} 条新增或变更的通知")
+    print(f"本次采集缺少官网地址 {sum(not row['original_url'] for row in notices)} 条")
+    classify_pending(db, os.environ.get("DEEPSEEK_API_KEY"), sections)
     return 0
 
 

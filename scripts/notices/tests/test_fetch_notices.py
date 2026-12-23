@@ -57,6 +57,7 @@ class ArchiveTest(unittest.TestCase):
         sites = {"scai": "scai", "jwc": "bksy"}
         exam = article(123, "scai", "课程期末考试通知", type="本科生教育", source="作者署名")
         self.assertEqual(notices.to_notice(exam, sites), {
+            "original_url": None,
             "url": "https://news.swjtu.zip/article/123", "title": "课程期末考试通知",
             "published_on": "2026-12-06", "source_code": "scai",
         })

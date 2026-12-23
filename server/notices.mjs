@@ -1,10 +1,12 @@
 import { pagination } from './data.mjs';
 
-const NOTICE_SELECT = 'id,url,title,published_on,notice_sources(name)';
+const NOTICE_SELECT = 'id,original_url,category,title,published_on,notice_sources(name)';
+const CATEGORIES = new Set(['保研', '考研', '选课', '考试', '评优评先', '课外活动', '科研竞赛', '校园生活', '其它通知']);
 
 export function noticeOptions(query) {
   const options = { ...pagination(query), query: String(query.query ?? '').trim(),
-    source: query.source ?? 'all' };
+    source: query.source ?? 'all', category: query.category ?? 'all' };
+  if (options.category !== 'all' && !CATEGORIES.has(options.category)) throw new Error('Invalid notice category');
   if (options.query.length > 100) throw new Error('Invalid notice filter');
   if (typeof options.source !== 'string' || !/^[a-z0-9][a-z0-9_-]{0,63}$/.test(options.source)) {
     throw new Error('Invalid notice source');
@@ -16,7 +18,7 @@ export function noticeOptions(query) {
 const escapeLike = text => text.replace(/[\\%_]/g, char => `\\${char}`);
 
 function publicNotice(row) {
-  return { id: row.id, url: row.url, title: row.title, published_on: row.published_on,
+  return { id: row.id, url: row.original_url ?? null, category: row.category, title: row.title, published_on: row.published_on,
     source_name: row.notice_sources.name };
 }
 
@@ -27,9 +29,10 @@ export async function noticeSources(client) {
   return data;
 }
 
-export async function noticePage(client, { page, pageSize, query, source }) {
+export async function noticePage(client, { page, pageSize, query, source, category = 'all' }) {
   let request = client.from('campus_notices').select(NOTICE_SELECT, { count: 'exact' });
   if (source !== 'all') request = request.eq('source_code', source);
+  if (category !== 'all') request = request.eq('category', category);
   if (query) request = request.ilike('title', `%${escapeLike(query)}%`);
   const from = page * pageSize;
   const { data, error, count } = await request
@@ -48,7 +51,7 @@ export async function noticePage(client, { page, pageSize, query, source }) {
 export function createNoticeReader(client, { ttlMs = 60000, maxEntries = 200, now = Date.now } = {}) {
   const entries = new Map();
   return async function readNotices(options) {
-    const key = JSON.stringify([options.page, options.pageSize, options.query, options.source]);
+    const key = JSON.stringify([options.page, options.pageSize, options.query, options.source, options.category ?? 'all']);
     const hit = entries.get(key);
     if (hit && now() - hit.at < ttlMs) return { cache: 'HIT', data: hit.data };
     const data = await noticePage(client, options);

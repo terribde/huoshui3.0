@@ -18,10 +18,13 @@ function fakeClient(result) {
   return { calls, from: table => { calls.push(['from', table]); return query; } };
 }
 const row = { id: 1, url: 'https://news.swjtu.zip/article/1', title: 'T', published_on: '2026-09-30',
+  original_url: 'https://scai.swjtu.edu.cn/info/1.htm', category: '考试',
   notice_sources: { name: '计算机与人工智能学院' }, content: 'secret', content_fetched_at: 'x' };
 
 test('options validate source, query length and pagination', () => {
-  assert.deepEqual(noticeOptions({}), { page: 0, pageSize: 20, query: '', source: 'all' });
+  assert.deepEqual(noticeOptions({}), { page: 0, pageSize: 20, query: '', source: 'all', category: 'all' });
+  assert.throws(() => noticeOptions({ category: '其他' }), /category/);
+  assert.throws(() => noticeOptions({ category: ['考试'] }), /category/);
   assert.equal(noticeOptions({ source: 'scai', query: ' 竞赛 ' }).query, '竞赛');
   assert.throws(() => noticeOptions({ source: 'scai,other' }), /source/);
   assert.throws(() => noticeOptions({ source: ['scai', 'civil'] }), /source/);
@@ -33,7 +36,7 @@ test('options validate source, query length and pagination', () => {
 test('page query filters, orders newest first and hides non-public columns', async () => {
   const client = fakeClient({ data: [row], count: 41, error: null });
   const result = await noticePage(client, { page: 2, pageSize: 10, query: '50%_a\\b', source: 'scai' });
-  assert.deepEqual(result, { items: [{ id: 1, url: row.url, title: 'T', published_on: '2026-09-30', source_name: '计算机与人工智能学院' }], total: 41 });
+  assert.deepEqual(result, { items: [{ id: 1, url: row.original_url, category: '考试', title: 'T', published_on: '2026-09-30', source_name: '计算机与人工智能学院' }], total: 41 });
   const names = client.calls.map(c => c[0]);
   assert.deepEqual(names, ['from', 'select', 'eq', 'ilike', 'order', 'order', 'range']);
   assert.deepEqual(client.calls[0], ['from', 'campus_notices']);
@@ -54,6 +57,16 @@ test('all sources adds no filter and an expired page returns an empty result', a
     { page: 0, pageSize: 20, query: '', source: 'all' }), error => error.status === undefined);
   await assert.rejects(noticePage(fakeClient({ data: [row], count: null, error: null }),
     { page: 0, pageSize: 20, query: '', source: 'all' }), /Incomplete/);
+});
+
+test('category and source filters compose and never fall back to the archive', async () => {
+  const client = fakeClient({ data: [{ ...row, original_url: null, category: null }], count: 1, error: null });
+  const data = await noticePage(client, noticeOptions({ source: 'scai', category: '考试', query: '期末' }));
+  assert.deepEqual(client.calls.slice(2, 5), [
+    ['eq', 'source_code', 'scai'], ['eq', 'category', '考试'], ['ilike', 'title', '%期末%'],
+  ]);
+  assert.equal(data.items[0].url, null);
+  assert.equal(data.items[0].category, null);
 });
 
 test('reader caches identical queries for the ttl and evicts old entries', async () => {
@@ -82,6 +95,13 @@ test('GET /api/notices responds through the app and rejects bad input', async t 
   const body = await response.json();
   assert.equal(body.data.total, 1);
   assert.equal(body.data.items[0].title, 'T');
+  assert.equal(body.data.items[0].url, row.original_url);
+  assert.equal(body.data.items[0].category, '考试');
+  const byCategory = category => fetch(`${base}/api/notices?source=scai&pageSize=5&category=${encodeURIComponent(category)}`);
+  assert.equal((await byCategory('考试')).headers.get('x-cache'), 'MISS');
+  assert.equal((await byCategory('考研')).headers.get('x-cache'), 'MISS');
+  assert.equal((await byCategory('考试')).headers.get('x-cache'), 'HIT');
+  assert.equal((await byCategory('未指定')).status, 400);
   assert.equal(body.data.items[0].source_name, '计算机与人工智能学院');
   assert.equal((await fetch(`${base}/api/notices?source=scai%2Cother`)).status, 400);
   assert.equal((await fetch(`${base}/api/notices?pageSize=1000`)).status, 400);

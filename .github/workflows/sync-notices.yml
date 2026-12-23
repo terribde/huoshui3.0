@@ -2,6 +2,12 @@ name: Sync notices
 
 # 每小时补齐最近 7 天。手动运行时可指定回填范围。
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/notices/fetch_notices.py'
+      - 'scripts/notices/classify_notices.py'
+      - '.github/workflows/sync-notices.yml'
   schedule:
     - cron: '17 * * * *'
   workflow_dispatch:
@@ -38,5 +44,6 @@ jobs:
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
           CRAWLER_EMAIL: ${{ secrets.CRAWLER_EMAIL }}
           CRAWLER_PASSWORD: ${{ secrets.CRAWLER_PASSWORD }}
-          NOTICE_DAYS: ${{ inputs.days || 7 }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          NOTICE_DAYS: ${{ inputs.days || (github.event_name == 'push' && 30) || 7 }}
         run: python scripts/notices/fetch_notices.py --days "$NOTICE_DAYS"

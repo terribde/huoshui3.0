@@ -15,6 +15,7 @@ const stages = [
   ['supabase/migrations/20261206071424_campus_archive_notices.sql', false],
   ['supabase/ai-billing.sql', true],
   ['supabase/migrations/20261207051735_add_jw_assistant_points_unlock.sql', false],
+  ['supabase/migrations/20261223042001_notice_categories_and_original_urls.sql', false],
 ];
 
 export function buildFreshDatabaseSql() {

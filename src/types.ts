@@ -182,9 +182,13 @@ export interface TeacherWithSections {
 }
 
 
+export const noticeCategories = ['保研', '考研', '选课', '考试', '评优评先', '课外活动', '科研竞赛', '校园生活', '其它通知'] as const;
+export type NoticeCategory = typeof noticeCategories[number];
+
 export interface Notice {
   id: number;
-  url: string;
+  url: string | null;
+  category: NoticeCategory | null;
   title: string;
   /** YYYY-MM-DD */
   publishedOn: string;
@@ -197,6 +201,7 @@ export interface NoticeSource {
 }
 
 export interface NoticeQuery {
+  category?: NoticeCategory | 'all';
   query?: string;
   /** 归档站来源代码，'all' 表示全部学院和教务单位。 */
   source?: string;

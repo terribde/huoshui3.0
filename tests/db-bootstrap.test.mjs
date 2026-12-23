@@ -24,7 +24,17 @@ test('empty Supabase schema installs timetable before cache, with notices and po
              has_function_privilege('anon', 'public.ai_reserve_points(text,uuid,text,integer)', 'EXECUTE') AS ai_anon
     `);
     assert.deepEqual(schema, { timetable: true, notices: true, jw: true, ai_service: true, ai_anon: false });
+    await db.exec(`
+      INSERT INTO public.notice_sources VALUES ('bksy','本科生院');
+      INSERT INTO public.campus_notices(url, title, published_on, source_code)
+        VALUES ('https://news.swjtu.zip/article/1','缓考申请',CURRENT_DATE,'bksy');
+      UPDATE public.campus_notices SET original_url='https://bksy.swjtu.edu.cn/info/1.htm', category='考试';
+    `);
+    await assert.rejects(db.exec("UPDATE public.campus_notices SET category='未知'"), /check constraint/);
+    await assert.rejects(db.exec("UPDATE public.campus_notices SET original_url=url"), /check constraint/);
     await db.exec('SET ROLE anon');
+    const notices = await db.query('SELECT category,original_url FROM public.campus_notices');
+    assert.deepEqual(notices.rows, [{ category: '考试', original_url: 'https://bksy.swjtu.edu.cn/info/1.htm' }]);
     await db.query('SELECT * FROM public.swjtu_cache_snapshot(NULL, NULL, false, ARRAY[]::text[])');
     await db.exec('RESET ROLE');
     await assert.rejects(db.exec(buildFreshDatabaseSql()), /bootstrap requires an empty application schema/);
