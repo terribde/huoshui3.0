@@ -1,3 +1,4 @@
+import type { ExperienceTab } from '../ExperienceGuideModal';
 import { formatRating } from '../../lib/ratings';
 import React, { useState } from 'react';
 import { SiteNoticeBanner } from '../AgentNoticeModal';
@@ -10,7 +11,7 @@ import {
   FileText, 
   GraduationCap, 
   Coins, 
-  History, 
+  Info,
   ChevronRight, 
   Star, 
   CheckCircle2, 
@@ -32,7 +33,7 @@ interface DesktopQuarkHomeProps {
   onOpenAiChat: (button: HTMLButtonElement, initialPrompt?: string) => void;
   onOpenReview: (teacher?: Teacher) => void;
   onOpenPoints: () => void;
-  onOpenExperienceModal: (tab?: 'guides' | 'notices' | 'history') => void;
+  onOpenExperienceModal: (tab?: ExperienceTab) => void;
   onSelectTeacher: (teacher: Teacher) => void;
 }
 
@@ -194,15 +195,15 @@ export const DesktopQuarkHome: React.FC<DesktopQuarkHomeProps> = ({
       {/* 5. Row 2: 4 Colorful App Badges (Desktop 4-Column Grid) */}
       <div className="w-full grid grid-cols-4 gap-4 mb-8">
         <button
-          onClick={() => onOpenExperienceModal('history')}
+          onClick={() => onOpenExperienceModal('about')}
           className="flex items-center gap-3.5 p-3.5 bg-white rounded-2xl border border-gray-100 hover:border-blue-200 shadow-2xs hover:shadow-xs active:scale-98 transition-[transform,border-color,box-shadow] duration-150 group text-left"
         >
           <div className="w-12 h-12 rounded-2xl bg-gradient-to-b from-blue-500 to-indigo-600 text-white shadow-md shadow-blue-500/20 flex items-center justify-center shrink-0">
-            <History className="w-6 h-6 stroke-[2]" />
+            <Info className="w-6 h-6 stroke-[2]" />
           </div>
           <div>
-            <span className="text-sm font-bold text-gray-800 group-hover:text-blue-600 block">历史库</span>
-            <span className="text-2xs text-gray-400 mt-0.5 block">2024前沉淀数据迁移</span>
+            <span className="text-sm font-bold text-gray-800 group-hover:text-blue-600 block">网站介绍</span>
+            <span className="text-2xs text-gray-400 mt-0.5 block">了解交大活水的功能</span>
           </div>
         </button>
 

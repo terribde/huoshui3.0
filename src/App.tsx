@@ -4,6 +4,7 @@
  */
 
 import React, { useState, useEffect, useLayoutEffect, useCallback, useRef, lazy, Suspense } from 'react';
+import type { ExperienceTab } from './components/ExperienceGuideModal';
 import { Teacher, Review, UserPointTransaction } from './types';
 import { INITIAL_TEACHERS, INITIAL_REVIEWS } from './data/mockTeachers';
 import { supabaseService } from './services/supabaseService';
@@ -286,7 +287,7 @@ export default function App() {
   const [isPointsModalOpen, setIsPointsModalOpen] = useState<boolean>(false);
   const [colleges, setColleges] = useState<Array<{ id: string; name: string; code?: string }>>([]);
   const [isExperienceModalOpen, setIsExperienceModalOpen] = useState<boolean>(false);
-  const [experienceTab, setExperienceTab] = useState<'guides' | 'notices' | 'history'>('guides');
+  const [experienceTab, setExperienceTab] = useState<ExperienceTab>('guides');
   const [isAdminAuditModalOpen, setIsAdminAuditModalOpen] = useState<boolean>(false);
   const [isUserAdmin, setIsUserAdmin] = useState<boolean>(false);
   const [adminCheckError, setAdminCheckError] = useState('');
@@ -1332,7 +1333,7 @@ export default function App() {
         </AnimatePresence>
       </Suspense>
 
-      {/* 6. 经验攻略 / 教务通知 / 历史迁移说明 Modal */}
+      {/* 6. 网站介绍 / 经验攻略 / 教务通知 */}
       <Suspense fallback={<LazyFallback />}>
         <AnimatePresence>
           {isExperienceModalOpen && (

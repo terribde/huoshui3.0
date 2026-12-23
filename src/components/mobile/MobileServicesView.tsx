@@ -1,3 +1,4 @@
+import type { ExperienceTab } from '../ExperienceGuideModal';
 import { formatRating } from '../../lib/ratings';
 import React from 'react';
 import { Teacher } from '../../types';
@@ -9,7 +10,7 @@ import {
   FileText, 
   GraduationCap, 
   Coins, 
-  History, 
+  Info,
   ChevronRight, 
   Star, 
   TrendingUp,
@@ -25,7 +26,7 @@ interface MobileServicesViewProps {
   onOpenAiChat: (initialPrompt?: string) => void;
   onOpenReview: (teacher?: Teacher) => void;
   onOpenPoints: () => void;
-  onOpenExperienceModal: (tab?: 'guides' | 'notices' | 'history') => void;
+  onOpenExperienceModal: (tab?: ExperienceTab) => void;
   onSelectTeacher: (teacher: Teacher) => void;
 }
 
@@ -133,16 +134,16 @@ export const MobileServicesView: React.FC<MobileServicesViewProps> = ({
           校园专区
         </span>
         <div className="grid grid-cols-4 gap-2">
-          {/* 1. 历史库 */}
+          {/* 1. 网站介绍 */}
           <motion.button
-            onClick={() => onOpenExperienceModal('history')}
+            onClick={() => onOpenExperienceModal('about')}
             whileTap={{ scale: 0.9 }}
             className="flex flex-col items-center gap-1.5 group cursor-pointer"
           >
             <div className="w-12 h-12 rounded-2xl bg-gradient-to-b from-blue-500 to-indigo-600 text-white shadow-md shadow-blue-500/25 flex items-center justify-center">
-              <History className="w-6 h-6 stroke-[2]" />
+              <Info className="w-6 h-6 stroke-[2]" />
             </div>
-            <span className="text-2xs font-medium text-gray-700">历史库</span>
+            <span className="text-2xs font-medium text-gray-700">网站介绍</span>
           </motion.button>
 
           {/* 2. 积分中心 */}

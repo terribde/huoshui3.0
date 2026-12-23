@@ -1,3 +1,4 @@
+import type { ExperienceTab } from '../ExperienceGuideModal';
 import React from 'react';
 import { SiteNoticeBanner } from '../AgentNoticeModal';
 import {
@@ -7,7 +8,7 @@ import {
   Flame,
   PenLine,
   Coins,
-  History,
+  Info,
   GraduationCap,
   FileText,
 } from 'lucide-react';
@@ -26,7 +27,7 @@ interface MobileQuarkHomeProps {
   onOpenJwAssistant?: () => void;
   onOpenPoints: () => void;
   onOpenReview: () => void;
-  onOpenExperienceModal: (tab?: 'guides' | 'notices' | 'history') => void;
+  onOpenExperienceModal: (tab?: ExperienceTab) => void;
 }
 
 export const MobileQuarkHome: React.FC<MobileQuarkHomeProps> = ({
@@ -55,7 +56,7 @@ export const MobileQuarkHome: React.FC<MobileQuarkHomeProps> = ({
 
   // 第二排：彩色图标（对标夸克「扫描王 / 学习 / 日报 …」）
   const campusActions = [
-    { id: 'history', label: '历史库', icon: History, gradient: 'from-blue-500 to-indigo-600', shadow: 'shadow-blue-500/25', onClick: () => onOpenExperienceModal('history') },
+    { id: 'about', label: '网站介绍', icon: Info, gradient: 'from-blue-500 to-indigo-600', shadow: 'shadow-blue-500/25', onClick: () => onOpenExperienceModal('about') },
     { id: 'points', label: '积分中心', icon: Coins, gradient: 'from-rose-500 to-red-600', shadow: 'shadow-rose-500/25', onClick: onOpenPoints },
     { id: 'guides', label: '经验攻略', icon: GraduationCap, gradient: 'from-amber-500 to-orange-500', shadow: 'shadow-amber-500/25', onClick: () => onOpenExperienceModal('guides') },
     { id: 'notices', label: '教务通知', icon: FileText, gradient: 'from-emerald-500 to-teal-600', shadow: 'shadow-emerald-500/25', onClick: () => onOpenExperienceModal('notices') },
